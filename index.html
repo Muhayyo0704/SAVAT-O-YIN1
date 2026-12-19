@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#050a14;
@@ -252,6 +253,33 @@ code{background:rgba(30,41,59,.92);padding:2px 6px;border-radius:6px;color:var(-
 <script>
 (function(){
 "use strict";
+
+/* Eski brauzerlarda (masalan eski Safari) roundRect yo‘q bo‘ladi, shuning uchun o‘zimiz qo‘shamiz */
+if(typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){
+    r = Math.min(Array.isArray(r) ? (r[0] || 0) : (r || 0), w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+}
+
+/* Xato bo‘lsa ekranning pastida ko‘rsatiladi (nosozlikni topish uchun) */
+window.addEventListener("error", function(e){
+  try{
+    var d = document.getElementById("errBox");
+    if(!d){
+      d = document.createElement("div");
+      d.id = "errBox";
+      d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#7f1d1d;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap";
+      document.body.appendChild(d);
+    }
+    d.textContent = "Error: " + (e.message || "unknown") + (e.lineno ? " (line " + e.lineno + ")" : "");
+  }catch(_){}
+});
 
 /* ===================== TILLAR (uz / ru / en) ===================== */
 const I18N = {
@@ -1380,13 +1408,17 @@ function draw(){
 }
 
 function loop(now){
+  requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000);
   last = now;
-  if(state === "play") update(dt);
-  else if(state === "menu") updateAutoDemo(dt);
-  else clock += dt;
-  draw();
-  requestAnimationFrame(loop);
+  try{
+    if(state === "play") update(dt);
+    else if(state === "menu") updateAutoDemo(dt);
+    else clock += dt;
+    draw();
+  }catch(err){
+    console.error(err);
+  }
 }
 
 /* ===================== BOSHQARUV ===================== */
