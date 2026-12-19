@@ -1,0 +1,35 @@
+name: Verify Actor Media Assets
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check actors.json and media files
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const manifestPath = path.join("assets", "actors.json");
+            if (!fs.existsSync(manifestPath)) {
+              console.error("Missing assets/actors.json");
+              process.exit(1);
+            }
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            for (const [role, relPath] of Object.entries(manifest)) {
+              const fullPath = path.join(".", relPath);
+              if (!fs.existsSync(fullPath) || fs.statSync(fullPath).size === 0) {
+                console.error(`Missing or empty asset for ${role}: ${relPath}`);
+                process.exit(1);
+              }
+            }
+            console.log("All actor media files exist and are non-empty.");
+          '
