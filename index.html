@@ -749,102 +749,106 @@ function getActorAnimState(isStudent, falling, grounded, isPaused){
   return "run";
 }
 
-function drawLimbRig(color, anim, phase, falling){
+function drawHumanLimbs(color, anim, phase, falling){
   const isRun = anim === "run";
   const isJump = anim === "jump";
-  const t = phase * 0.45;
+  const t = phase * 0.48;
 
-  const legL = isRun ? Math.sin(t) * 18 : (isJump ? -12 : 0);
-  const legR = isRun ? Math.sin(t + Math.PI) * 18 : (isJump ? 10 : 0);
-  const armL = isRun ? Math.sin(t + Math.PI) * 16 : (isJump ? -20 : Math.sin(phase * 0.15) * 4);
-  const armR = isRun ? Math.sin(t) * 16 : (isJump ? -18 : -Math.sin(phase * 0.15) * 4);
+  const swingA = isRun ? Math.sin(t) * 0.9 : (isJump ? -0.95 : Math.sin(phase * 0.14) * 0.1);
+  const swingB = isRun ? Math.sin(t + Math.PI) * 0.9 : (isJump ? 0.75 : -Math.sin(phase * 0.14) * 0.1);
+  const kneeA  = isRun ? Math.max(0.1, -Math.cos(t) * 1.15) : (isJump ? 1.1 : 0.12);
+  const kneeB  = isRun ? Math.max(0.1, -Math.cos(t + Math.PI) * 1.15) : (isJump ? 0.85 : 0.12);
+  const elbowA = isRun ? -0.85 - Math.max(0, Math.cos(t + Math.PI)) * 0.55 : (isJump ? -0.65 : -0.2);
+  const elbowB = isRun ? -0.85 - Math.max(0, Math.cos(t)) * 0.55 : (isJump ? -0.55 : -0.2);
 
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineWidth = 6.5;
+  function limbSegment(x, y, angle, bend, len1, len2, alpha){
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-  // Orqa qo‘l
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.beginPath();
-  ctx.moveTo(-4, -36);
-  ctx.lineTo(-14 - armL * 0.5, -18 + armL * 0.35);
-  ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, len1);
+    ctx.stroke();
 
-  // Oyoqlar (chap va o‘ng)
-  ctx.strokeStyle = "#e2e8f0";
-  ctx.beginPath();
-  ctx.moveTo(-5, -16);
-  ctx.lineTo(-5 - legL, 0);
-  ctx.moveTo(6, -16);
-  ctx.lineTo(6 - legR, 0);
-  ctx.stroke();
+    ctx.translate(0, len1);
+    ctx.rotate(bend);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, len2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
-  // Korpus / kiyim
+  limbSegment(-5, -38, swingB, elbowB, 14, 13, 0.72);
+  limbSegment(-4, -18, swingA, kneeA, 15, 14, 0.72);
+
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.roundRect(-14, -44, 28, 30, 8);
+  ctx.roundRect(-12, -46, 24, 30, 10);
   ctx.fill();
 
-  // Old qo‘l
-  ctx.strokeStyle = "#f8fafc";
-  ctx.beginPath();
-  ctx.moveTo(6, -36);
-  ctx.lineTo(18 + armR * 0.5, -20 - armR * 0.35);
-  ctx.stroke();
+  limbSegment(4, -18, swingB, kneeB, 15, 14, 1);
+  limbSegment(5, -38, swingA, elbowA, 14, 13, 1);
 
-  if (falling) {
-    ctx.rotate(0.25);
+  if(falling){
+    ctx.rotate(0.18);
   }
-  ctx.restore();
 }
 
-function drawEmojiActor(role, color, anim, phase, falling){
-  const emoji = ROLE_EMOJIS[role] || "🙋🏻‍♂️";
+function drawEmojiHeadActor(role, color, anim, phase, falling, label, isBadge){
+  const emoji = isBadge
+    ? (label.includes("NB") || label.includes("Kredit") ? "📄" : "🎓")
+    : (ROLE_EMOJIS[role] || "🙋🏻‍♂️");
+  const t = phase * 0.48;
   const hop = anim === "run"
-    ? -Math.abs(Math.sin(phase * 0.45)) * 10
-    : (anim === "jump" ? -14 : Math.sin(phase * 0.15) * 3);
-  const tilt = anim === "run" ? 0.12 : (falling ? 0.55 : 0);
+    ? -Math.abs(Math.sin(t)) * 10
+    : (anim === "jump" ? -14 : Math.sin(phase * 0.14) * 2.5);
+  const bodyTilt = anim === "run" ? 0.14 : (falling ? 0.5 : 0);
+
+  const headYaw = anim === "run"
+    ? Math.sin(t * 0.5) * 0.24
+    : (anim === "jump" ? -0.18 : Math.sin(phase * 0.12) * 0.12);
+  const headPitch = anim === "jump" ? -5 : (falling ? 6 : Math.cos(t * 2) * 2.2);
 
   ctx.save();
   ctx.translate(0, hop);
-  ctx.rotate(tilt);
+  ctx.rotate(bodyTilt);
 
-  // Qo‘l va oyoqlar
-  drawLimbRig(color, anim, phase, falling);
+  drawHumanLimbs(color, anim, phase, falling);
 
-  // Bosh / emoji aylana
-  ctx.fillStyle = "rgba(15,23,42,.78)";
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.arc(0, -60, 21, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(0, -45);
+  ctx.lineTo(0, -53);
   ctx.stroke();
 
-  ctx.font = '29px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(emoji, 0, -59);
-  ctx.restore();
-}
-
-function drawBadgeActor(color, label, runT){
-  const hop = -Math.abs(Math.sin(runT * 0.45)) * 8;
   ctx.save();
-  ctx.translate(0, -34 + hop);
-  ctx.fillStyle = "rgba(15,23,42,.9)";
+  ctx.translate(0, -68 + headPitch);
+  ctx.rotate(headYaw);
+  ctx.fillStyle = "rgba(15,23,42,.82)";
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(-34, -18, 68, 34, 12);
+  ctx.arc(0, 0, 21, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = '800 11px "Manrope",sans-serif';
+  ctx.font = '30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, 0, 0);
+  ctx.fillText(emoji, Math.sin(headYaw) * 4, 1);
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -900,8 +904,7 @@ function drawAnimatedActor(role, x, y, color, label, runT, opts = {}){
   }
 
   if(!drewCustom){
-    if(isBadge) drawBadgeActor(color, label, runT);
-    else drawEmojiActor(role, color, anim, runT, falling);
+    drawEmojiHeadActor(role, color, anim, runT, falling, label, isBadge);
   }
 
   ctx.font = '700 11px "Manrope",sans-serif';
