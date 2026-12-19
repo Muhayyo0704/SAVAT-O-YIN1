@@ -3,33 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>Talaba Qochishi — 4 Bosqichli Ovozli Yugurish O‘yini</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#060b16;--panel:rgba(15,23,42,.78);--border:rgba(148,163,184,.22);--ink:#f8fafc;--mute:#94a3b8;
-  --accent:#3b82f6;--cyan:#22d3ee;--danger:#f43f5e;--gold:#fbbf24;--ok:#10b981;
+  --bg:#060b16;--panel:rgba(15,23,42,.82);--border:rgba(148,163,184,.24);
+  --ink:#f8fafc;--mute:#94a3b8;--accent:#3b82f6;--cyan:#22d3ee;
+  --danger:#f43f5e;--gold:#fbbf24;--ok:#10b981;
   --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:radial-gradient(circle at top,#13223e,var(--bg));color:var(--ink);font-family:var(--body);overflow:hidden;touch-action:none;user-select:none}
-.wrap{width:100%;height:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;padding:10px;gap:8px}
+html,body{
+  margin:0;height:100%;background:radial-gradient(circle at top,#142544,var(--bg));
+  color:var(--ink);font-family:var(--body);overflow:hidden;touch-action:none;user-select:none
+}
+.wrap{
+  width:100%;height:100%;max-width:1080px;margin:0 auto;
+  display:flex;flex-direction:column;padding:10px;gap:8px
+}
 .hud{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;
   background:var(--panel);border:1px solid var(--border);border-radius:18px;
-  backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:5
+  backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.38);z-index:5
 }
 .pill{
-  background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.18);
+  background:rgba(30,41,59,.74);border:1px solid rgba(148,163,184,.2);
   border-radius:12px;padding:6px 11px;font-size:12px;font-weight:700;
   display:flex;gap:6px;align-items:center;color:var(--mute)
 }
 .pill b{font-family:var(--display);font-size:16px;color:var(--ink)}
 .hp b{color:var(--danger)}
 .pts b{color:var(--cyan)}
-.sh-pill{border-color:rgba(251,191,36,.45);color:var(--gold);background:rgba(251,191,36,.1)}
+.sh-pill{border-color:rgba(251,191,36,.5);color:var(--gold);background:rgba(251,191,36,.12)}
 .sh-pill.hide{display:none}
 .btn{
   border:0;border-radius:12px;padding:11px 24px;font-family:var(--display);font-size:16px;font-weight:800;
@@ -38,36 +45,71 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at top,#13223e,
 }
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:translateY(1px)}
-.btn.sm{padding:7px 14px;font-size:13px;color:#fff;background:rgba(59,130,246,.28);border:1px solid rgba(96,165,250,.45);box-shadow:none}
+.btn.sm{
+  padding:7px 14px;font-size:13px;color:#fff;
+  background:rgba(59,130,246,.28);border:1px solid rgba(96,165,250,.45);box-shadow:none
+}
 .btn.sm.off{opacity:.5;text-decoration:line-through}
 .hud-actions{display:flex;gap:6px;margin-left:auto}
+.media-panel{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;
+  background:rgba(15,23,42,.76);border:1px solid var(--border);border-radius:14px;
+  font-size:11.5px;color:var(--mute);backdrop-filter:blur(12px)
+}
+.media-panel strong{color:var(--ink);font-weight:800;margin-right:4px}
+.up-btn{
+  position:relative;overflow:hidden;padding:4px 10px;border-radius:999px;
+  background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.35);
+  color:#e2e8f0;font-size:11px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s
+}
+.up-btn:hover{border-color:var(--cyan);background:rgba(34,211,238,.14)}
+.up-btn.loaded{border-color:var(--ok);color:#a7f3d0;background:rgba(16,185,129,.18)}
+.up-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.up-clear,.key-toggle{
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer
+}
+.key-toggle{
+  border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.12);color:#a5f3fc
+}
+.key-toggle.off{opacity:.55;border-color:rgba(148,163,184,.3);background:rgba(30,41,59,.6);color:#94a3b8}
+.up-clear{
+  border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.14);color:#fecdd3
+}
 .chaser-bar{
   display:flex;flex-wrap:wrap;gap:6px;padding:7px 14px;
-  background:rgba(15,23,42,.62);border:1px solid var(--border);border-radius:14px;
+  background:rgba(15,23,42,.66);border:1px solid var(--border);border-radius:14px;
   font-size:11.5px;font-weight:700;color:var(--mute);align-items:center
 }
-.tag{padding:3px 9px;border-radius:999px;background:rgba(30,41,59,.85);border:1px solid;color:#e2e8f0}
+.tag{padding:3px 9px;border-radius:999px;background:rgba(30,41,59,.88);border:1px solid;color:#e2e8f0}
 .stage-box{
   position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;
-  border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.5)
+  border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.55)
 }
 canvas{width:100%;height:100%;display:block}
 .ov{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;padding:24px;text-align:center;background:rgba(6,11,22,.78);backdrop-filter:blur(10px)
+  gap:14px;padding:24px;text-align:center;background:rgba(6,11,22,.84);backdrop-filter:blur(10px)
 }
 .ov.hide{display:none}
 .ov h1{
   margin:0;font-family:var(--display);font-size:clamp(32px,6vw,56px);
-  background:linear-gradient(90deg,#fff,var(--cyan),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent
+  background:linear-gradient(90deg,#fff,var(--cyan),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent
 }
-.ov p{margin:0;max-width:580px;line-height:1.55;color:#cbd5e1;font-size:15px}
+.ov p{margin:0;max-width:600px;line-height:1.55;color:#cbd5e1;font-size:15px}
 .card{
-  background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.22);border-radius:18px;
-  padding:14px 20px;max-width:580px;text-align:left;font-size:13px;line-height:1.75;color:#e2e8f0
+  background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.24);border-radius:18px;
+  padding:14px 20px;max-width:600px;text-align:left;font-size:13px;line-height:1.75;color:#e2e8f0
 }
 .card b{color:var(--cyan)}
-code{background:rgba(30,41,59,.9);padding:2px 6px;border-radius:6px;color:var(--gold)}
+code{background:rgba(30,41,59,.92);padding:2px 6px;border-radius:6px;color:var(--gold)}
+.toast{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  background:rgba(15,23,42,.94);border:1px solid rgba(251,191,36,.45);color:#fde68a;
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  pointer-events:none;opacity:0;transition:opacity .25s;z-index:4
+}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -84,12 +126,27 @@ code{background:rgba(30,41,59,.9);padding:2px 6px;border-radius:6px;color:var(--
       <button class="btn sm" id="pzBtn">❚❚ Pauza</button>
     </div>
   </header>
+
+  <section class="media-panel" id="mediaPanel" aria-label="Haqiqiy rasm va video yuklash">
+    <strong>Haqiqiy odam (rasm/video):</strong>
+    <label class="up-btn" data-role="student">Talaba<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="oqtuvchi">O‘qituvchi<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="dekan">Dekan<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="koord">Koordinator<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="rektor">Rektor<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="boss">Komissiya<input type="file" accept="image/*,video/*"></label>
+    <button class="key-toggle" id="chromaBtn" type="button" title="Yashil/ko'k fonni olib tashlash">Chroma-Key: ON</button>
+    <button class="up-clear" id="clearMediaBtn" type="button">Tozalash</button>
+  </section>
+
   <div class="chaser-bar" id="chBar"></div>
+
   <div class="stage-box">
     <canvas id="cv"></canvas>
+    <div class="toast" id="toast"></div>
     <section class="ov" id="ov">
       <h1 id="ovTitle">Talaba Qochishi</h1>
-      <p id="ovDesc">Haqiqiy odam siluetlari, ovozli effektlar, diplom qalqoni va 4-kursda qo‘shiladigan Rektor bilan yugurish o‘yini.</p>
+      <p id="ovDesc">GitHub Pages va serverda ishlashga tayyor: <code>assets/</code> dagi haqiqiy odam rasm/videolarini avtomatik oladi yoki yuqoridan yuklang.</p>
       <div class="card">
         <b>1-bosqich:</b> O‘qituvchi, NB, HEMIS<br>
         <b>2-bosqich:</b> + Dekan, Mustaqil ish<br>
@@ -103,19 +160,48 @@ code{background:rgba(30,41,59,.9);padding:2px 6px;border-radius:6px;color:var(--
     </section>
   </div>
 </div>
+
 <script>
 (function(){
 "use strict";
-const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-const ov = document.getElementById("ov"), ovTitle = document.getElementById("ovTitle"), ovDesc = document.getElementById("ovDesc");
-const goBtn = document.getElementById("goBtn"), pzBtn = document.getElementById("pzBtn"), sndBtn = document.getElementById("sndBtn"), chBar = document.getElementById("chBar");
-const hpEl = document.getElementById("hp"), scEl = document.getElementById("sc"), stEl = document.getElementById("st"), bsEl = document.getElementById("bs"), dpEl = document.getElementById("dp");
-const shPill = document.getElementById("shPill"), shEl = document.getElementById("sh");
 
-let W=0, H=0, dpr=1, groundY=0;
-let state="menu", last=0, score=0, best=0, diplomas=0, hp=100, stage=1, dist=0, speed=330, paused=false;
-let pits=[], items=[], chasers=[], particles=[], pops=[], shake=0, fallTimer=0, invuln=0, shieldTimer=0;
-let boss = null, bossCooldown = 14, ac = null, muted = false;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const ov = document.getElementById("ov");
+const ovTitle = document.getElementById("ovTitle");
+const ovDesc = document.getElementById("ovDesc");
+const goBtn = document.getElementById("goBtn");
+const pzBtn = document.getElementById("pzBtn");
+const sndBtn = document.getElementById("sndBtn");
+const chBar = document.getElementById("chBar");
+const hpEl = document.getElementById("hp");
+const scEl = document.getElementById("sc");
+const stEl = document.getElementById("st");
+const bsEl = document.getElementById("bs");
+const dpEl = document.getElementById("dp");
+const shPill = document.getElementById("shPill");
+const shEl = document.getElementById("sh");
+const toastEl = document.getElementById("toast");
+const mediaPanel = document.getElementById("mediaPanel");
+const chromaBtn = document.getElementById("chromaBtn");
+const clearMediaBtn = document.getElementById("clearMediaBtn");
+
+const ACTOR_ROLES = ["student", "oqtuvchi", "dekan", "koord", "rektor", "boss"];
+const customMedia = new Map();
+let chromaEnabled = true;
+
+// Offscreen buffers for chroma-key / background removal
+const keyCanvas = document.createElement("canvas");
+keyCanvas.width = 140;
+keyCanvas.height = 190;
+const keyCtx = keyCanvas.getContext("2d", { willReadFrequently: true });
+
+let W = 0, H = 0, dpr = 1, groundY = 0;
+let state = "menu", last = 0, score = 0, best = 0, diplomas = 0, hp = 100, stage = 1, dist = 0, speed = 330, paused = false;
+let pits = [], items = [], chasers = [], particles = [], pops = [];
+let shake = 0, fallTimer = 0, invuln = 0, shieldTimer = 0;
+let boss = null, bossCooldown = 14;
+let ac = null, muted = false, toastTimer = 0;
 
 try{
   best = +localStorage.getItem("talaba-best") || 0;
@@ -123,6 +209,13 @@ try{
 }catch(e){}
 bsEl.textContent = best;
 sndBtn.classList.toggle("off", muted);
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
 
 function tone(freq, dur, type, vol, endFreq){
   if(muted) return;
@@ -140,21 +233,113 @@ function tone(freq, dur, type, vol, endFreq){
   }catch(e){}
 }
 
+// Auto-discover real photos/videos from ./assets/actors.json on GitHub Pages / server
+function attachMediaSource(role, src, labelText){
+  const isVideo = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(src);
+  const labelEl = mediaPanel.querySelector(`.up-btn[data-role="${role}"]`);
+  if(isVideo){
+    const vid = document.createElement("video");
+    vid.src = src;
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.autoplay = true;
+    vid.play().catch(() => {});
+    customMedia.set(role, { type: "video", el: vid, url: src, owned: false });
+  } else {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if(labelEl) labelEl.classList.add("loaded");
+    };
+    img.src = src;
+    customMedia.set(role, { type: "image", el: img, url: src, owned: false });
+  }
+  if(labelEl){
+    labelEl.classList.add("loaded");
+    labelEl.title = labelText || src;
+  }
+}
+
+function loadAssetsManifest(){
+  if(location.protocol === "file:") return;
+  fetch("./assets/actors.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if(!data || typeof data !== "object") return;
+      let loadedCount = 0;
+      ACTOR_ROLES.forEach(role => {
+        if(data[role] && !customMedia.has(role)){
+          attachMediaSource(role, data[role], `assets/${role}`);
+          loadedCount++;
+        }
+      });
+      if(loadedCount > 0) showToast(`assets/actors.json dan ${loadedCount} ta haqiqiy personaj yuklandi`);
+    })
+    .catch(() => {});
+}
+
+function bindMediaUploads(){
+  mediaPanel.querySelectorAll(".up-btn").forEach(label => {
+    const role = label.dataset.role;
+    const input = label.querySelector("input");
+    if(!role || !input) return;
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if(!file) return;
+      const prev = customMedia.get(role);
+      if(prev && prev.owned && prev.url) URL.revokeObjectURL(prev.url);
+      const url = URL.createObjectURL(file);
+      if(file.type.startsWith("video/")){
+        const vid = document.createElement("video");
+        vid.src = url; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.autoplay = true;
+        vid.play().catch(() => {});
+        customMedia.set(role, { type: "video", el: vid, url, owned: true });
+      } else {
+        const img = new Image();
+        img.src = url;
+        customMedia.set(role, { type: "image", el: img, url, owned: true });
+      }
+      label.classList.add("loaded");
+      label.title = file.name;
+      showToast(`${label.firstChild.textContent.trim()} uchun haqiqiy media yuklandi`);
+    });
+  });
+
+  chromaBtn.addEventListener("click", () => {
+    chromaEnabled = !chromaEnabled;
+    chromaBtn.textContent = `Chroma-Key: ${chromaEnabled ? "ON" : "OFF"}`;
+    chromaBtn.classList.toggle("off", !chromaEnabled);
+  });
+
+  clearMediaBtn.addEventListener("click", () => {
+    customMedia.forEach(entry => { if(entry.owned && entry.url) URL.revokeObjectURL(entry.url); });
+    customMedia.clear();
+    mediaPanel.querySelectorAll(".up-btn").forEach(label => {
+      label.classList.remove("loaded");
+      label.removeAttribute("title");
+      const inp = label.querySelector("input");
+      if(inp) inp.value = "";
+    });
+    showToast("Yuklangan rasm/videolar tozalandi");
+  });
+}
+
 const STAGE_CHASERS = {
   1: [
-    {id:"oqtuvchi", label:"O‘qituvchi", color:"#f43f5e", role:"human", style:"blazer"},
+    {id:"oqtuvchi", label:"O‘qituvchi", color:"#f43f5e", role:"human"},
     {id:"nb",       label:"NB",         color:"#be123c", role:"badge"},
     {id:"hemis",    label:"HEMIS",      color:"#3b82f6", role:"badge"}
   ],
   2: [
-    {id:"dekan",    label:"Dekan",        color:"#fb923c", role:"human", style:"suit"},
+    {id:"dekan",    label:"Dekan",        color:"#fb923c", role:"human"},
     {id:"mustaqil", label:"Mustaqil ish", color:"#eab308", role:"badge"}
   ],
   3: [
-    {id:"koord",    label:"Koordinator",  color:"#14b8a6", role:"human", style:"coat"}
+    {id:"koord",    label:"Koordinator",  color:"#14b8a6", role:"human"}
   ],
   4: [
-    {id:"rektor",   label:"Rektor",       color:"#a855f7", role:"human", style:"rector"},
+    {id:"rektor",   label:"Rektor",       color:"#a855f7", role:"human"},
     {id:"kontrakt", label:"Kontrakt",     color:"#ec4899", role:"badge"},
     {id:"kredit",   label:"Kredit",       color:"#64748b", role:"badge"}
   ]
@@ -172,8 +357,8 @@ const player = {
 function resize(){
   dpr = window.devicePixelRatio || 1;
   const r = cv.getBoundingClientRect();
-  W = r.width; H = r.height;
-  cv.width = W * dpr; cv.height = H * dpr;
+  W = Math.max(320, r.width); H = Math.max(240, r.height);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   groundY = Math.round(H * 0.78);
   if(player.grounded && !player.falling) player.y = groundY;
@@ -184,8 +369,8 @@ function addStageChasers(stg){
   list.forEach((def, idx) => {
     if(chasers.some(c => c.id === def.id)) return;
     chasers.push({
-      id: def.id, label: def.label, color: def.color, role: def.role, style: def.style || "suit",
-      offset: 72 + chasers.length * 38 + idx * 8,
+      id: def.id, label: def.label, color: def.color, role: def.role,
+      offset: 74 + chasers.length * 40 + idx * 8,
       x: 40, y: groundY, vy: 0, runT: Math.random() * 6, hitCd: 0
     });
   });
@@ -212,9 +397,9 @@ function syncHud(){
 
 function popText(x, y, t, c){ pops.push({x, y, t, c, l: 1.05}); }
 function burst(x, y, c, n){
-  for(let i=0;i<n;i++){
-    const a = Math.random()*Math.PI*2, sp = 65+Math.random()*210;
-    particles.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-95, l:.6, c});
+  for(let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, sp = 65 + Math.random() * 210;
+    particles.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 95, l: 0.6, c});
   }
 }
 
@@ -239,22 +424,20 @@ function spawnPit(){
 function spawnItem(){
   if(Math.random() < 0.025){
     const r = Math.random();
-    let type="oraliq", label="oraliq", pts=5, color="#38bdf8", isDiploma=false, shield=0;
-    if(r < 0.07){ type="magistr"; label="MAGISTR DIPLOMI"; pts=50; color="#fbbf24"; isDiploma=true; shield=5.5; }
-    else if(r < 0.17){ type="bakalavr"; label="BAKALAVR DIPLOMI"; pts=30; color="#f59e0b"; isDiploma=true; shield=4.5; }
-    else if(r < 0.42){ type="yakuniy"; label="yakuniy"; pts=20; color="#2563eb"; }
-    else if(r < 0.72){ type="joriy"; label="joriy"; pts=10; color="#0ea5e9"; }
+    let type = "oraliq", label = "oraliq", pts = 5, color = "#38bdf8", isDiploma = false, shield = 0;
+    if(r < 0.07){ type = "magistr"; label = "MAGISTR DIPLOMI"; pts = 50; color = "#fbbf24"; isDiploma = true; shield = 5.5; }
+    else if(r < 0.17){ type = "bakalavr"; label = "BAKALAVR DIPLOMI"; pts = 30; color = "#f59e0b"; isDiploma = true; shield = 4.5; }
+    else if(r < 0.42){ type = "yakuniy"; label = "yakuniy"; pts = 20; color = "#2563eb"; }
+    else if(r < 0.72){ type = "joriy"; label = "joriy"; pts = 10; color = "#0ea5e9"; }
     const onAir = Math.random() < 0.58;
-    items.push({
-      x: W + 40, y: groundY - (onAir ? 84 + Math.random()*56 : 24),
-      type, label, pts, color, isDiploma, shield
-    });
+    items.push({x: W + 40, y: groundY - (onAir ? 84 + Math.random() * 56 : 24), type, label, pts, color, isDiploma, shield});
   }
 }
 
 function spawnBoss(){
-  boss = { x: W + 90, y: groundY - 125, hp: 100, timer: 8.5, pulse: 0, waveCd: 1.4 };
+  boss = {x: W + 90, y: groundY - 125, hp: 100, timer: 8.5, pulse: 0, waveCd: 1.4};
   popText(W * 0.5, H * 0.25, "⚠️ BOSS: KOMISSIYA!", "#fbbf24");
+  showToast("Komissiya bossi yaqinlashmoqda!");
   tone(240, 0.35, "sawtooth", 0.07, 130);
 }
 
@@ -263,8 +446,7 @@ function jump(){
   if(player.jumps < 2){
     const isDouble = player.jumps === 1;
     player.vy = isDouble ? -550 : -630;
-    player.jumps++;
-    player.grounded = false;
+    player.jumps++; player.grounded = false;
     burst(player.x, groundY, "#22d3ee", 8);
     tone(isDouble ? 560 : 390, 0.12, "sine", 0.055, isDouble ? 780 : 540);
   }
@@ -293,7 +475,9 @@ function checkStageUp(){
     stage = nextStage;
     addStageChasers(stage);
     if(!boss) spawnBoss();
-    popText(W * 0.5, H * 0.35, stage + "-BOSQICH! Yangi ta’qibchilar!", "#10b981");
+    const msg = stage === 4 ? "4-BOSQICH! Rektor ham qo‘shildi!" : `${stage}-BOSQICH! Yangi ta’qibchilar!`;
+    popText(W * 0.5, H * 0.35, msg, "#10b981");
+    showToast(msg);
     tone(520, 0.26, "triangle", 0.075, 880);
     syncHud();
   }
@@ -325,10 +509,7 @@ function update(dt){
     boss.waveCd -= dt;
     if(boss.waveCd <= 0){
       boss.waveCd = 1.9;
-      items.push({
-        x: boss.x - 30, y: groundY - 26,
-        type:"wave", label:"SAVOL", pts:0, color:"#f43f5e", isDiploma:false, shield:0, isWave:true
-      });
+      items.push({x: boss.x - 30, y: groundY - 26, type: "wave", label: "SAVOL", pts: 0, color: "#f43f5e", isDiploma: false, shield: 0, isWave: true});
     }
     if(boss.timer <= 0){
       score += 35;
@@ -407,101 +588,101 @@ function update(dt){
     }
   });
 
-  particles = particles.filter(p => { p.l -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 520*dt; return p.l > 0; });
-  pops = pops.filter(p => { p.l -= dt; p.y -= 42*dt; return p.l > 0; });
+  particles = particles.filter(p => { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt; return p.l > 0; });
+  pops = pops.filter(p => { p.l -= dt; p.y -= 42 * dt; return p.l > 0; });
 }
 
-function drawRealisticHuman(x, y, color, label, runT, isStudent, falling, shielded, style){
+function drawKeyedMedia(media, x, y, w, h){
+  const el = media.el;
+  if(!chromaEnabled){
+    ctx.drawImage(el, x, y, w, h);
+    return;
+  }
+  try{
+    keyCtx.clearRect(0, 0, keyCanvas.width, keyCanvas.height);
+    keyCtx.drawImage(el, 0, 0, keyCanvas.width, keyCanvas.height);
+    const imgData = keyCtx.getImageData(0, 0, keyCanvas.width, keyCanvas.height);
+    const d = imgData.data;
+    for(let i = 0; i < d.length; i += 4){
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const isGreen = g > r + 28 && g > b + 28 && g > 75;
+      const isBlue = b > r + 35 && b > g + 20 && b > 85;
+      if(isGreen || isBlue) d[i + 3] = 0;
+    }
+    keyCtx.putImageData(imgData, 0, 0);
+    ctx.drawImage(keyCanvas, x, y, w, h);
+  }catch(e){
+    // Fallback if cross-origin canvas read is blocked
+    ctx.drawImage(el, x, y, w, h);
+  }
+}
+
+function drawHumanCharacter(id, x, y, color, label, runT, isStudent, falling, shielded){
   ctx.save();
   ctx.translate(x, y);
+
+  // Contact shadow
+  const shadow = ctx.createRadialGradient(0, 2, 2, 0, 2, 34);
+  shadow.addColorStop(0, "rgba(2,6,23,.75)");
+  shadow.addColorStop(1, "rgba(2,6,23,0)");
+  ctx.fillStyle = shadow;
+  ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+
   if(shielded){
-    ctx.strokeStyle = "rgba(251,191,36,.88)";
+    ctx.strokeStyle = "rgba(251,191,36,.92)";
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, -37, 46 + Math.sin(runT*0.4)*2, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -44, 52 + Math.sin(runT * 0.4) * 2.5, 0, Math.PI * 2); ctx.stroke();
   }
   if(falling){ ctx.rotate(0.95); ctx.translate(0, 14); }
 
-  const stride = Math.sin(runT);
-  const kneeL = Math.max(0, Math.cos(runT)) * 9;
-  const kneeR = Math.max(0, -Math.cos(runT)) * 9;
-  const hipLX = -5 - stride * 12, hipRX = 5 + stride * 12;
-  const footLX = -6 - stride * 17, footRX = 6 + stride * 17;
+  const media = customMedia.get(id);
+  const ready = media && (
+    (media.type === "image" && media.el.complete && media.el.naturalWidth > 0) ||
+    (media.type === "video" && media.el.readyState >= 2)
+  );
 
-  // Back leg
-  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath(); ctx.moveTo(5, -24); ctx.lineTo(hipRX * 0.6, -12 - kneeR * 0.4); ctx.lineTo(footRX, -2); ctx.stroke();
-
-  // Front leg
-  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(hipLX * 0.6, -12 - kneeL * 0.4); ctx.lineTo(footLX, -2); ctx.stroke();
-
-  // Shoes
-  ctx.fillStyle = "#0f172a";
-  ctx.beginPath(); ctx.ellipse(footLX + 3, -1, 7, 3.5, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(footRX + 3, -1, 7, 3.5, 0, 0, Math.PI*2); ctx.fill();
-
-  // Torso (anatomical taper)
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-13, -49); ctx.lineTo(13, -49);
-  ctx.lineTo(9, -23); ctx.lineTo(-9, -23);
-  ctx.closePath(); ctx.fill();
-
-  // Backpack for student or tie/lapel for staff
-  if(isStudent){
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath(); ctx.roundRect(-16, -46, 6, 20, 3); ctx.fill();
+  if(ready){
+    const bob = Math.abs(Math.sin(runT)) * -6;
+    const tilt = Math.sin(runT) * 0.05;
+    ctx.save();
+    ctx.rotate(tilt);
+    drawKeyedMedia(media, -38, -104 + bob, 76, 106);
+    ctx.restore();
   } else {
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(-2, -48, 4, 14);
+    // Minimalist photographic placeholder frame until real photo/video is uploaded
+    const bob = Math.abs(Math.sin(runT)) * -4;
+    ctx.fillStyle = "rgba(15,23,42,.82)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-24, -84 + bob, 48, 82, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "800 10px Manrope,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("FOTO/", 0, -50 + bob);
+    ctx.fillText("VIDEO", 0, -36 + bob);
   }
 
-  // Arms with elbows
-  ctx.strokeStyle = color; ctx.lineWidth = 5.5;
-  ctx.beginPath();
-  ctx.moveTo(-10, -45); ctx.lineTo(-16 + stride*7, -32); ctx.lineTo(-11 + stride*14, -21);
-  ctx.moveTo(10, -45);  ctx.lineTo(16 - stride*7, -32);  ctx.lineTo(11 - stride*14, -21);
-  ctx.stroke();
-
-  // Neck & head
-  ctx.fillStyle = "#e8b489";
-  ctx.fillRect(-3.5, -53, 7, 6);
-  ctx.beginPath(); ctx.ellipse(0, -61, 8.5, 10, 0, 0, Math.PI*2); ctx.fill();
-
-  // Hair / Rector cap
-  ctx.fillStyle = style === "rector" ? "#fbbf24" : "#0f172a";
-  ctx.beginPath(); ctx.arc(0, -64, 8.8, Math.PI, 0); ctx.fill();
-  if(style === "rector"){
-    ctx.fillStyle = "#312e81";
-    ctx.fillRect(-12, -72, 24, 4);
-  }
-
-  // Nametag
-  ctx.font = "800 11px Manrope,sans-serif"; ctx.textAlign = "center";
+  ctx.font = "800 11px Manrope,sans-serif";
+  ctx.textAlign = "center";
   ctx.fillStyle = isStudent ? "#22d3ee" : color;
-  ctx.fillText(isStudent ? "TALABA" : label, 0, -82);
+  ctx.fillText(isStudent ? "TALABA" : label, 0, -112);
   ctx.restore();
 }
 
 function draw(){
   ctx.save();
   ctx.clearRect(0, 0, W, H);
-  if(shake > 0) ctx.translate((Math.random()-.5)*12*shake, (Math.random()-.5)*12*shake);
+  if(shake > 0) ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 12 * shake);
 
   const g = ctx.createLinearGradient(0, 0, 0, groundY);
-  g.addColorStop(0, "#0b162c"); g.addColorStop(0.65, "#172b4d"); g.addColorStop(1, "#25416e");
+  g.addColorStop(0, "#071022"); g.addColorStop(0.55, "#122746"); g.addColorStop(1, "#1e3a63");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, groundY);
-
-  ctx.fillStyle = "rgba(34,211,238,.08)";
-  ctx.beginPath(); ctx.arc(W*0.2, H*0.25, 110, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = "rgba(251,191,36,.07)";
-  ctx.beginPath(); ctx.arc(W*0.8, H*0.22, 130, 0, Math.PI*2); ctx.fill();
 
   const bx = -(dist * 0.22) % 180;
   for(let x = bx - 180; x < W + 180; x += 180){
-    ctx.fillStyle = "rgba(15,23,42,.68)";
+    ctx.fillStyle = "rgba(15,23,42,.72)";
     ctx.fillRect(x + 16, groundY - 125, 126, 125);
-    ctx.strokeStyle = "rgba(56,189,248,.22)";
+    ctx.strokeStyle = "rgba(56,189,248,.24)";
     ctx.strokeRect(x + 16, groundY - 125, 126, 125);
   }
 
@@ -513,17 +694,23 @@ function draw(){
   });
 
   if(boss){
-    ctx.save();
-    ctx.translate(boss.x, boss.y);
-    ctx.fillStyle = "rgba(244,63,94,.22)";
-    ctx.beginPath(); ctx.arc(0, 0, 58 + Math.sin(boss.pulse)*5, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#9f1239";
-    ctx.beginPath(); ctx.roundRect(-56, -26, 112, 52, 16); ctx.fill();
-    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(boss.x, boss.y);
+    const bm = customMedia.get("boss");
+    const br = bm && ((bm.type === "image" && bm.el.complete && bm.el.naturalWidth > 0) || (bm.type === "video" && bm.el.readyState >= 2));
+    if(br){
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.clip();
+      drawKeyedMedia(bm, -50, -50, 100, 100);
+      ctx.restore();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#9f1239"; ctx.beginPath(); ctx.roundRect(-56, -26, 112, 52, 16); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.stroke();
+    }
     ctx.fillStyle = "#fff"; ctx.font = "800 13px Bricolage Grotesque,sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("KOMISSIYA", 0, -3);
+    ctx.fillText("KOMISSIYA", 0, br ? 62 : -3);
     ctx.fillStyle = "#fde68a"; ctx.font = "700 10px Manrope,sans-serif";
-    ctx.fillText(boss.timer.toFixed(1) + "s", 0, 14);
+    ctx.fillText(boss.timer.toFixed(1) + "s", 0, br ? 76 : 14);
     ctx.restore();
   }
 
@@ -531,7 +718,7 @@ function draw(){
   items.forEach(it => {
     ctx.save(); ctx.translate(it.x, it.y);
     ctx.fillStyle = it.color;
-    ctx.beginPath(); ctx.roundRect(-it.label.length*4.3 - 13, -16, it.label.length*8.6 + 26, 32, 16); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-it.label.length * 4.3 - 13, -16, it.label.length * 8.6 + 26, 32, 16); ctx.fill();
     if(it.isDiploma){ ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
     ctx.fillStyle = it.isDiploma ? "#0f172a" : "#fff";
     ctx.font = "800 12px Manrope,sans-serif";
@@ -540,26 +727,24 @@ function draw(){
   });
 
   chasers.forEach(c => {
-    if(c.role === "human") drawRealisticHuman(c.x, c.y, c.color, c.label, c.runT, false, false, false, c.style);
+    if(c.role === "human") drawHumanCharacter(c.id, c.x, c.y, c.color, c.label, c.runT, false, false, false);
     else {
-      ctx.save(); ctx.translate(c.x, c.y - 30 + Math.sin(c.runT)*5);
-      ctx.fillStyle = c.color;
-      ctx.beginPath(); ctx.roundRect(-36, -15, 72, 30, 10); ctx.fill();
+      ctx.save(); ctx.translate(c.x, c.y - 30 + Math.sin(c.runT) * 5);
+      ctx.fillStyle = c.color; ctx.beginPath(); ctx.roundRect(-36, -15, 72, 30, 10); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.font = "800 11px Manrope,sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(c.label, 0, 1);
-      ctx.restore();
+      ctx.fillText(c.label, 0, 1); ctx.restore();
     }
   });
 
-  if(!(invuln > 0 && Math.floor(invuln*16)%2 === 0)){
-    drawRealisticHuman(player.x, player.y, "#3b82f6", "TALABA", player.runT, true, player.falling, shieldTimer > 0, "student");
+  if(!(invuln > 0 && Math.floor(invuln * 16) % 2 === 0)){
+    drawHumanCharacter("student", player.x, player.y, "#3b82f6", "TALABA", player.runT, true, player.falling, shieldTimer > 0);
   }
 
-  particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.l/.6); ctx.fillStyle = p.c; ctx.fillRect(p.x-3, p.y-3, 6, 6); });
+  particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.l / 0.6); ctx.fillStyle = p.c; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); });
   ctx.globalAlpha = 1;
   pops.forEach(p => {
-    ctx.globalAlpha = Math.min(1, p.l);
-    ctx.fillStyle = p.c; ctx.font = "800 15px Bricolage Grotesque,sans-serif"; ctx.textAlign = "center";
+    ctx.globalAlpha = Math.min(1, p.l); ctx.fillStyle = p.c;
+    ctx.font = "800 15px Bricolage Grotesque,sans-serif"; ctx.textAlign = "center";
     ctx.fillText(p.t, p.x, p.y);
   });
   ctx.globalAlpha = 1;
@@ -567,19 +752,17 @@ function draw(){
 }
 
 function loop(ts){
-  const dt = Math.min((ts - last)/1000, 0.05); last = ts;
+  const dt = Math.min((ts - last) / 1000, 0.05); last = ts;
   if(state === "play") update(dt);
   draw();
   requestAnimationFrame(loop);
 }
 
 sndBtn.onclick = () => {
-  muted = !muted;
-  sndBtn.classList.toggle("off", muted);
+  muted = !muted; sndBtn.classList.toggle("off", muted);
   try{ localStorage.setItem("talaba-mute", muted ? "1" : "0"); }catch(e){}
   if(!muted) tone(620, 0.12, "sine", 0.05);
 };
-
 goBtn.onclick = () => {
   if(state === "pause"){ paused = false; state = "play"; ov.classList.add("hide"); return; }
   resetGame(); state = "play"; ov.classList.add("hide");
@@ -601,7 +784,8 @@ addEventListener("keydown", e => {
   if(e.key === "p" || e.key === "P") pzBtn.click();
 });
 addEventListener("resize", resize);
-resize(); resetGame(); renderChaserBar();
+bindMediaUploads();
+resize(); resetGame(); renderChaserBar(); loadAssetsManifest();
 requestAnimationFrame(t => { last = t; loop(t); });
 })();
 </script>
