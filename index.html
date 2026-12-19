@@ -27,8 +27,8 @@ body{background:var(--panel);color:var(--ink);font-family:var(--body);overflow:h
 .stat{display:flex;flex-direction:column;min-width:46px;flex:1;}
 .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700;}
 .stat b{font-family:var(--display);font-size:20px;line-height:1.1;}
-#lv{letter-spacing:1px;color:var(--heart);font-size:18px;}
-#lv .x{opacity:.22;}
+#lv{color:var(--heart);font-size:19px;font-variant-numeric:tabular-nums;}
+#lv.low{color:#b91c1c;}
 .btns{display:flex;gap:5px;}
 .ic{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--edge);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer;display:grid;place-items:center;transition:transform .1s,background .15s;}
 .ic:hover{background:color-mix(in srgb,var(--accent) 12%,var(--panel));}
@@ -64,7 +64,7 @@ canvas{width:100%;height:100%;display:block;}
     <div class="stat"><span class="lbl">Rekord</span><b id="bs">0</b></div>
     <div class="stat"><span class="lbl">Seriya</span><b id="cb">x1</b></div>
     <div class="stat"><span class="lbl">Daraja</span><b id="dl">1</b></div>
-    <div class="stat"><span class="lbl">Jon</span><b id="lv" aria-label="Jonlar"></b></div>
+    <div class="stat"><span class="lbl">Jon</span><b id="lv" aria-label="Jon foizi">100%</b></div>
     <div class="btns">
       <button class="ic" id="th" aria-label="Mavzu" title="Mavzu">◐</button>
       <button class="ic" id="pz" aria-label="Pauza" title="Pauza (P)">❚❚</button>
@@ -107,7 +107,7 @@ var GOLD={bg:"#f4be2a",fg:"#1d1604",p:5,w:["bonus","rekord","ustunlik"]};
 var RED={bg:"#d92d3a",fg:"#ffffff",w:["nb","qarz","kechikish","tuzoq","xato"]};
 
 var W=0,H=0,dpr=1,C={},best=0,muted=false,ac=null,themeMode="auto";
-var words,parts,pops,basket,score,lives,streak,maxStreak,caughtBlue,missedBlue,level,spawn,state="menu",last=0,shake=0,tx=null,kl=false,kr=false,pulse=0;
+var words,parts,pops,basket,score,hp,streak,maxStreak,caughtBlue,missedBlue,level,spawn,state="menu",last=0,shake=0,tx=null,kl=false,kr=false,pulse=0;
 
 try{
   best=+localStorage.getItem("savat-best")||0;
@@ -155,22 +155,19 @@ function beep(f,d,t,v,f2){
 }
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
-function hearts(){
-  var s="";
-  for(var i=0;i<3;i++)s+=i<lives?"♥":"<span class='x'>♥</span>";
-  $("lv").innerHTML=s;
-}
 function mult(){return Math.min(1+Math.floor(streak/5),5)}
 function hud(){
   $("sc").textContent=score;
   $("cb").textContent="x"+mult();
   $("dl").textContent=level;
-  hearts();
+  var lv=$("lv");
+  lv.textContent=Math.max(0,Math.round(hp))+"%";
+  lv.classList.toggle("low",hp<=34);
 }
 
 function reset(){
   words=[];parts=[];pops=[];
-  score=0;lives=3;streak=0;maxStreak=0;caughtBlue=0;missedBlue=0;
+  score=0;hp=100;streak=0;maxStreak=0;caughtBlue=0;missedBlue=0;
   level=1;spawn=.45;shake=0;pulse=0;
   basket={x:W/2,w:Math.max(88,Math.min(126,W*.26)),y:H-64};
   tx=null;hud();
@@ -225,7 +222,10 @@ function catchWord(o,i){
   var nl=1+Math.floor(score/35);
   if(nl>level){
     level=nl;
-    if(lives<3&&level%2===0){lives++;pop(W/2,H*.28,"+1 Jon!","#d92d3a")}
+    if(hp<100&&level%2===0){
+      hp=Math.min(100,hp+20);
+      pop(W/2,H*.28,"+20% Jon!","#d92d3a");
+    }
     pop(W/2,H*.38,"Daraja "+level,"#2f6fed");
     beep(660,.25,"triangle",.075,990);
   }
@@ -236,10 +236,15 @@ function catchWord(o,i){
 }
 
 function miss(o){
-  streak=0;lives--;missedBlue++;
+  streak=0;
+  score=Math.max(0,score-2);
+  hp=Math.max(0,hp-34);
+  missedBlue++;
   burst(o.x,H-8,o.bg,9);
+  pop(o.x,H-34,"-2","#d92d3a");
   beep(210,.24,"square",.05,115);buzz(60);
-  hud();if(lives<=0)over(true);
+  hud();
+  if(hp<=0)over(true);
 }
 
 function over(out){
@@ -257,7 +262,7 @@ function over(out){
     $("acPct").textContent=acc+"%";
     show(
       "O’yin tugadi",
-      out?"Jonlaringiz tugadi.":"Qizil so’zni tutdingiz.",
+      out?"Jon 0% ga tushdi.":"Qizil so’zni tutdingiz.",
       true,
       "Rekord: "+best+"  ·  Daraja: "+level,
       "Qayta o’ynash"
@@ -290,9 +295,9 @@ function pause(on){
 }
 
 function update(dt){
-  if(kl)basket.x-=540*dt;
-  if(kr)basket.x+=540*dt;
-  if(tx!=null)basket.x+=(tx-basket.x)*Math.min(1,dt*24);
+  if(kl)basket.x-=920*dt;
+  if(kr)basket.x+=920*dt;
+  if(tx!=null)basket.x+=(tx-basket.x)*Math.min(1,dt*42);
   basket.x=clamp(basket.x);
   if(pulse>0)pulse=Math.max(0,pulse-dt*4);
 
@@ -418,7 +423,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefer
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(applyTheme);
 
 resize();reset();
-$("d").textContent="Tushayotgan ko’k so’zlarni savatga tuting. Ko’kni o’tkazib yuborsangiz jon yo’qotasiz.";
+$("d").textContent="Tushayotgan ko’k so’zlarni savatga tuting. Ko’kni o’tkazib yuborsangiz -2 ball va jon ketadi.";
 requestAnimationFrame(function(t){last=t;loop(t)});
 })();
 </script>
