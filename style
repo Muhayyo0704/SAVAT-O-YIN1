@@ -1,0 +1,32 @@
+:root{--paper:#f5f8fc;--grid:#cfe0f3;--margin:#f2a7ad;--ink:#142a4d;--mute:#5d6f8c;--panel:#fff;--edge:rgba(20,42,77,.18);--accent:#2f6fed;--heart:#d92d3a;
+--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#101a2c;--grid:#1d2c47;--margin:#6b2c3a;--ink:#e6eefb;--mute:#93a6c6;--panel:#16233b;--edge:rgba(230,238,251,.3);--accent:#6aa0ff}}
+:root[data-theme="dark"]{--paper:#101a2c;--grid:#1d2c47;--margin:#6b2c3a;--ink:#e6eefb;--mute:#93a6c6;--panel:#16233b;--edge:rgba(230,238,251,.3);--accent:#6aa0ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--panel);color:var(--ink);font-family:var(--body);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--paper)}
+.hud{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:2px solid var(--margin)}
+.stat{display:flex;flex-direction:column;min-width:52px;flex:1}
+.lbl{font-size:11px;color:var(--mute);font-weight:700}
+.stat b{font-family:var(--display);font-size:22px;line-height:1.1}
+#lv{letter-spacing:1px;color:var(--heart);font-size:20px}
+#lv .x{opacity:.22}
+.btns{display:flex;gap:6px}
+.ic{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--edge);background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer}
+.ic:focus-visible,.go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ic.off{opacity:.45;text-decoration:line-through}
+.stage{position:relative;flex:1;min-height:0}
+canvas{width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(3px)}
+.ov h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,12vw,64px);margin:0;letter-spacing:-.02em}
+.ov p{margin:0;max-width:360px;line-height:1.5;color:var(--mute);font-weight:500}
+.ov p:empty{display:none}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left;font-weight:700;font-size:15px}
+.key i{display:inline-block;width:26px;height:14px;border-radius:7px;margin-right:10px;vertical-align:-2px;border:1px solid var(--edge)}
+.go{font-family:var(--display);font-weight:800;font-size:20px;padding:14px 40px;border-radius:14px;border:0;background:var(--accent);color:#fff;cursor:pointer;margin-top:4px}
+.go:active{transform:translateY(1px)}
+.ov small{color:var(--mute);max-width:320px;line-height:1.4}
+.ov.hide{display:none}
+@media (prefers-reduced-motion:reduce){.go:active{transform:none}}
