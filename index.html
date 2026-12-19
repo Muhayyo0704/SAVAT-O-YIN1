@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Savat — so’z tutish o’yini</title>
+<meta name="description" content="Tushayotgan ko’k so’zlarni savatga tuting, qizil so’zni esa o’tkazib yuboring.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Ball</span><b id="sc">0</b></div>
+    <div class="stat"><span class="lbl">Rekord</span><b id="bs">0</b></div>
+    <div class="stat"><span class="lbl">Seriya</span><b id="cb">x1</b></div>
+    <div class="stat"><span class="lbl">Jon</span><b id="lv" aria-label="Jonlar"></b></div>
+    <div class="btns">
+      <button class="ic" id="pz" aria-label="Pauza">❚❚</button>
+      <button class="ic" id="mt" aria-label="Ovoz">♪</button>
+    </div>
+  </header>
+  <main class="stage">
+    <canvas id="cv" aria-label="O’yin maydoni"></canvas>
+    <section class="ov" id="ov">
+      <h1 id="t">Savat</h1>
+      <p id="d"></p>
+      <ul class="key" id="key">
+        <li><i style="background:#8fd0ff"></i>Och ko’k: 1 ball</li>
+        <li><i style="background:#2f6fed"></i>Ko’k: 2 ball</li>
+        <li><i style="background:#15357a"></i>To’q ko’k: 3 ball</li>
+        <li><i style="background:#d92d3a"></i>Qizil: tutsangiz o’yin tugaydi</li>
+      </ul>
+      <button class="go" id="go">Boshlash</button>
+      <small id="hint">Barmoq yoki sichqoncha bilan suring, yoki ← → tugmalari. Pauza: P</small>
+    </section>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
