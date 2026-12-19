@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Talaba Qochishi — 4 Bosqichli Zamonaviy Yugurish O‘yini</title>
+<title>Talaba Qochishi — 4 Bosqichli Ovozli Yugurish O‘yini</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,9 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at top,#13223e,
 }
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:translateY(1px)}
-.btn.sm{padding:7px 14px;font-size:13px;margin-left:auto;color:#fff;background:rgba(59,130,246,.28);border:1px solid rgba(96,165,250,.45);box-shadow:none}
+.btn.sm{padding:7px 14px;font-size:13px;color:#fff;background:rgba(59,130,246,.28);border:1px solid rgba(96,165,250,.45);box-shadow:none}
+.btn.sm.off{opacity:.5;text-decoration:line-through}
+.hud-actions{display:flex;gap:6px;margin-left:auto}
 .chaser-bar{
   display:flex;flex-wrap:wrap;gap:6px;padding:7px 14px;
   background:rgba(15,23,42,.62);border:1px solid var(--border);border-radius:14px;
@@ -77,20 +79,23 @@ code{background:rgba(30,41,59,.9);padding:2px 6px;border-radius:6px;color:var(--
     <div class="pill">Rekord: <b id="bs">0</b></div>
     <div class="pill">Diplomlar: <b id="dp">0</b></div>
     <div class="pill sh-pill hide" id="shPill">Qalqon: <b id="sh">5.0s</b></div>
-    <button class="btn sm" id="pzBtn">❚❚ Pauza</button>
+    <div class="hud-actions">
+      <button class="btn sm" id="sndBtn" title="Ovoz">♪ Ovoz</button>
+      <button class="btn sm" id="pzBtn">❚❚ Pauza</button>
+    </div>
   </header>
   <div class="chaser-bar" id="chBar"></div>
   <div class="stage-box">
     <canvas id="cv"></canvas>
     <section class="ov" id="ov">
       <h1 id="ovTitle">Talaba Qochishi</h1>
-      <p id="ovDesc">O‘quvchi yuguradi, chuqurchalardan sakrab o‘tadi, diplom qalqoni bilan ta’qibchilarni sekinlashtiradi va har bosqichda Komissiya bossini yengadi.</p>
+      <p id="ovDesc">Haqiqiy odam siluetlari, ovozli effektlar, diplom qalqoni va 4-kursda qo‘shiladigan Rektor bilan yugurish o‘yini.</p>
       <div class="card">
         <b>1-bosqich:</b> O‘qituvchi, NB, HEMIS<br>
-        <b>2-bosqich:</b> + Dekan, Rektor, Mustaqil ish<br>
+        <b>2-bosqich:</b> + Dekan, Mustaqil ish<br>
         <b>3-bosqich:</b> + Koordinator<br>
-        <b>4-bosqich:</b> + Kontrakt, Kredit<br>
-        <b>Ballar &amp; Qalqon:</b> oraliq (+5), joriy (+10), yakuniy (+20) · <b>Bakalavr/Magistr diplomi:</b> +30/+50 va <b>5s Qalqon</b><br>
+        <b>4-bosqich:</b> + Rektor, Kontrakt, Kredit<br>
+        <b>Ballar &amp; Qalqon:</b> oraliq (+5), joriy (+10), yakuniy (+20) · <b>Bakalavr/Magistr diplomi:</b> +30/+50 va <b>Qalqon</b><br>
         <b>Boss:</b> Har bosqichda <b>Komissiya</b> chiqadi — omon qolsangiz +35 bonus!<br>
         <b>Boshqaruv:</b> <code>Space / ↑ / W</code> yoki bosish (2x sakrash) · Pauza: <code>P</code>
       </div>
@@ -103,35 +108,55 @@ code{background:rgba(30,41,59,.9);padding:2px 6px;border-radius:6px;color:var(--
 "use strict";
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const ov = document.getElementById("ov"), ovTitle = document.getElementById("ovTitle"), ovDesc = document.getElementById("ovDesc");
-const goBtn = document.getElementById("goBtn"), pzBtn = document.getElementById("pzBtn"), chBar = document.getElementById("chBar");
+const goBtn = document.getElementById("goBtn"), pzBtn = document.getElementById("pzBtn"), sndBtn = document.getElementById("sndBtn"), chBar = document.getElementById("chBar");
 const hpEl = document.getElementById("hp"), scEl = document.getElementById("sc"), stEl = document.getElementById("st"), bsEl = document.getElementById("bs"), dpEl = document.getElementById("dp");
 const shPill = document.getElementById("shPill"), shEl = document.getElementById("sh");
 
 let W=0, H=0, dpr=1, groundY=0;
 let state="menu", last=0, score=0, best=0, diplomas=0, hp=100, stage=1, dist=0, speed=330, paused=false;
 let pits=[], items=[], chasers=[], particles=[], pops=[], shake=0, fallTimer=0, invuln=0, shieldTimer=0;
-let boss = null, bossCooldown = 14;
+let boss = null, bossCooldown = 14, ac = null, muted = false;
 
-try{ best = +localStorage.getItem("talaba-best") || 0; }catch(e){}
+try{
+  best = +localStorage.getItem("talaba-best") || 0;
+  muted = localStorage.getItem("talaba-mute") === "1";
+}catch(e){}
 bsEl.textContent = best;
+sndBtn.classList.toggle("off", muted);
+
+function tone(freq, dur, type, vol, endFreq){
+  if(muted) return;
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === "suspended") ac.resume();
+    const osc = ac.createOscillator(), gain = ac.createGain(), now = ac.currentTime;
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    if(endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    gain.gain.setValueAtTime(vol || 0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(now); osc.stop(now + dur);
+  }catch(e){}
+}
 
 const STAGE_CHASERS = {
   1: [
-    {id:"oqtuvchi", label:"O‘qituvchi", color:"#f43f5e", role:"human"},
+    {id:"oqtuvchi", label:"O‘qituvchi", color:"#f43f5e", role:"human", style:"blazer"},
     {id:"nb",       label:"NB",         color:"#be123c", role:"badge"},
     {id:"hemis",    label:"HEMIS",      color:"#3b82f6", role:"badge"}
   ],
   2: [
-    {id:"dekan",    label:"Dekan",         color:"#fb923c", role:"human"},
-    {id:"rektor",   label:"Rektor",        color:"#a855f7", role:"human"},
-    {id:"mustaqil", label:"Mustaqil ish",  color:"#eab308", role:"badge"}
+    {id:"dekan",    label:"Dekan",        color:"#fb923c", role:"human", style:"suit"},
+    {id:"mustaqil", label:"Mustaqil ish", color:"#eab308", role:"badge"}
   ],
   3: [
-    {id:"koord",    label:"Koordinator",   color:"#14b8a6", role:"human"}
+    {id:"koord",    label:"Koordinator",  color:"#14b8a6", role:"human", style:"coat"}
   ],
   4: [
-    {id:"kontrakt", label:"Kontrakt",      color:"#ec4899", role:"badge"},
-    {id:"kredit",   label:"Kredit",        color:"#64748b", role:"badge"}
+    {id:"rektor",   label:"Rektor",       color:"#a855f7", role:"human", style:"rector"},
+    {id:"kontrakt", label:"Kontrakt",     color:"#ec4899", role:"badge"},
+    {id:"kredit",   label:"Kredit",       color:"#64748b", role:"badge"}
   ]
 };
 
@@ -159,8 +184,8 @@ function addStageChasers(stg){
   list.forEach((def, idx) => {
     if(chasers.some(c => c.id === def.id)) return;
     chasers.push({
-      id: def.id, label: def.label, color: def.color, role: def.role,
-      offset: 70 + chasers.length * 36 + idx * 8,
+      id: def.id, label: def.label, color: def.color, role: def.role, style: def.style || "suit",
+      offset: 72 + chasers.length * 38 + idx * 8,
       x: 40, y: groundY, vy: 0, runT: Math.random() * 6, hitCd: 0
     });
   });
@@ -228,19 +253,20 @@ function spawnItem(){
 }
 
 function spawnBoss(){
-  boss = {
-    x: W + 90, y: groundY - 125, hp: 100, timer: 8.5, pulse: 0, waveCd: 1.4
-  };
+  boss = { x: W + 90, y: groundY - 125, hp: 100, timer: 8.5, pulse: 0, waveCd: 1.4 };
   popText(W * 0.5, H * 0.25, "⚠️ BOSS: KOMISSIYA!", "#fbbf24");
+  tone(240, 0.35, "sawtooth", 0.07, 130);
 }
 
 function jump(){
   if(state !== "play" || paused || player.falling) return;
   if(player.jumps < 2){
-    player.vy = player.jumps === 0 ? -630 : -550;
+    const isDouble = player.jumps === 1;
+    player.vy = isDouble ? -550 : -630;
     player.jumps++;
     player.grounded = false;
     burst(player.x, groundY, "#22d3ee", 8);
+    tone(isDouble ? 560 : 390, 0.12, "sine", 0.055, isDouble ? 780 : 540);
   }
 }
 
@@ -250,6 +276,7 @@ function damage(amount, reason){
   invuln = 0.85; shake = 0.45;
   burst(player.x, player.y - 35, "#f43f5e", 20);
   popText(player.x, player.y - 82, "-" + amount + " HP · " + reason, "#f43f5e");
+  tone(175, 0.28, "sawtooth", 0.08, 65);
   syncHud();
   if(hp <= 0){
     state = "over";
@@ -267,6 +294,7 @@ function checkStageUp(){
     addStageChasers(stage);
     if(!boss) spawnBoss();
     popText(W * 0.5, H * 0.35, stage + "-BOSQICH! Yangi ta’qibchilar!", "#10b981");
+    tone(520, 0.26, "triangle", 0.075, 880);
     syncHud();
   }
 }
@@ -285,7 +313,6 @@ function update(dt){
   spawnPit();
   spawnItem();
 
-  // Boss lifecycle
   if(!boss){
     bossCooldown -= dt;
     if(bossCooldown <= 0){ spawnBoss(); bossCooldown = 22; }
@@ -307,13 +334,13 @@ function update(dt){
       score += 35;
       burst(boss.x, boss.y, "#fbbf24", 32);
       popText(boss.x, boss.y - 30, "🏆 KOMISSIYA YENGILDI +35!", "#fbbf24");
+      tone(660, 0.3, "triangle", 0.08, 1040);
       boss = null;
       checkStageUp();
       syncHud();
     }
   }
 
-  // Player physics
   player.runT += dt * (speed / 25);
   if(player.falling){
     fallTimer += dt;
@@ -350,6 +377,9 @@ function update(dt){
           diplomas++;
           shieldTimer = Math.max(shieldTimer, it.shield);
           popText(it.x, it.y - 38, "🛡️ QALQON YONDI!", "#fbbf24");
+          tone(740, 0.28, "triangle", 0.08, 1120);
+        } else {
+          tone(480 + it.pts * 10, 0.12, "sine", 0.055);
         }
         burst(it.x, it.y, it.color, it.isDiploma ? 26 : 12);
         popText(it.x, it.y - 16, (it.isDiploma ? "🎓 " : "+") + it.pts + " " + it.label, it.color);
@@ -381,38 +411,75 @@ function update(dt){
   pops = pops.filter(p => { p.l -= dt; p.y -= 42*dt; return p.l > 0; });
 }
 
-function drawPerson(x, y, color, label, runT, isStudent, falling, shielded){
+function drawRealisticHuman(x, y, color, label, runT, isStudent, falling, shielded, style){
   ctx.save();
   ctx.translate(x, y);
   if(shielded){
-    ctx.strokeStyle = "rgba(251,191,36,.85)";
+    ctx.strokeStyle = "rgba(251,191,36,.88)";
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, -34, 42 + Math.sin(runT*0.4)*2, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -37, 46 + Math.sin(runT*0.4)*2, 0, Math.PI*2); ctx.stroke();
   }
-  if(falling){ ctx.rotate(0.85); ctx.translate(0, 14); }
-  const swing = Math.sin(runT) * 12;
+  if(falling){ ctx.rotate(0.95); ctx.translate(0, 14); }
 
-  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-4, -22); ctx.lineTo(-4 - swing, 0);
-  ctx.moveTo(4, -22);  ctx.lineTo(4 + swing, 0);
-  ctx.stroke();
+  const stride = Math.sin(runT);
+  const kneeL = Math.max(0, Math.cos(runT)) * 9;
+  const kneeR = Math.max(0, -Math.cos(runT)) * 9;
+  const hipLX = -5 - stride * 12, hipRX = 5 + stride * 12;
+  const footLX = -6 - stride * 17, footRX = 6 + stride * 17;
 
+  // Back leg
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(5, -24); ctx.lineTo(hipRX * 0.6, -12 - kneeR * 0.4); ctx.lineTo(footRX, -2); ctx.stroke();
+
+  // Front leg
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(hipLX * 0.6, -12 - kneeL * 0.4); ctx.lineTo(footLX, -2); ctx.stroke();
+
+  // Shoes
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.ellipse(footLX + 3, -1, 7, 3.5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(footRX + 3, -1, 7, 3.5, 0, 0, Math.PI*2); ctx.fill();
+
+  // Torso (anatomical taper)
   ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(-11, -46, 22, 26, 6); ctx.fill();
-
-  ctx.strokeStyle = color; ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(-9, -40); ctx.lineTo(-14 + swing*0.7, -24);
-  ctx.moveTo(9, -40);  ctx.lineTo(14 - swing*0.7, -24);
+  ctx.moveTo(-13, -49); ctx.lineTo(13, -49);
+  ctx.lineTo(9, -23); ctx.lineTo(-9, -23);
+  ctx.closePath(); ctx.fill();
+
+  // Backpack for student or tie/lapel for staff
+  if(isStudent){
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.roundRect(-16, -46, 6, 20, 3); ctx.fill();
+  } else {
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(-2, -48, 4, 14);
+  }
+
+  // Arms with elbows
+  ctx.strokeStyle = color; ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(-10, -45); ctx.lineTo(-16 + stride*7, -32); ctx.lineTo(-11 + stride*14, -21);
+  ctx.moveTo(10, -45);  ctx.lineTo(16 - stride*7, -32);  ctx.lineTo(11 - stride*14, -21);
   ctx.stroke();
 
-  ctx.fillStyle = "#f1c27d";
-  ctx.beginPath(); ctx.arc(0, -55, 9, 0, Math.PI*2); ctx.fill();
+  // Neck & head
+  ctx.fillStyle = "#e8b489";
+  ctx.fillRect(-3.5, -53, 7, 6);
+  ctx.beginPath(); ctx.ellipse(0, -61, 8.5, 10, 0, 0, Math.PI*2); ctx.fill();
 
+  // Hair / Rector cap
+  ctx.fillStyle = style === "rector" ? "#fbbf24" : "#0f172a";
+  ctx.beginPath(); ctx.arc(0, -64, 8.8, Math.PI, 0); ctx.fill();
+  if(style === "rector"){
+    ctx.fillStyle = "#312e81";
+    ctx.fillRect(-12, -72, 24, 4);
+  }
+
+  // Nametag
   ctx.font = "800 11px Manrope,sans-serif"; ctx.textAlign = "center";
   ctx.fillStyle = isStudent ? "#22d3ee" : color;
-  ctx.fillText(isStudent ? "TALABA" : label, 0, -73);
+  ctx.fillText(isStudent ? "TALABA" : label, 0, -82);
   ctx.restore();
 }
 
@@ -425,13 +492,11 @@ function draw(){
   g.addColorStop(0, "#0b162c"); g.addColorStop(0.65, "#172b4d"); g.addColorStop(1, "#25416e");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, groundY);
 
-  // Subtle glow orbs
   ctx.fillStyle = "rgba(34,211,238,.08)";
   ctx.beginPath(); ctx.arc(W*0.2, H*0.25, 110, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = "rgba(251,191,36,.07)";
   ctx.beginPath(); ctx.arc(W*0.8, H*0.22, 130, 0, Math.PI*2); ctx.fill();
 
-  // Campus buildings parallax
   const bx = -(dist * 0.22) % 180;
   for(let x = bx - 180; x < W + 180; x += 180){
     ctx.fillStyle = "rgba(15,23,42,.68)";
@@ -440,7 +505,6 @@ function draw(){
     ctx.strokeRect(x + 16, groundY - 125, 126, 125);
   }
 
-  // Ground + neon edge + pits
   ctx.fillStyle = "#1e293b"; ctx.fillRect(0, groundY, W, H - groundY);
   ctx.fillStyle = "#22d3ee"; ctx.fillRect(0, groundY, W, 3);
   pits.forEach(p => {
@@ -448,7 +512,6 @@ function draw(){
     ctx.fillStyle = "#f43f5e"; ctx.fillRect(p.x, groundY, 5, 16); ctx.fillRect(p.x + p.w - 5, groundY, 5, 16);
   });
 
-  // Boss
   if(boss){
     ctx.save();
     ctx.translate(boss.x, boss.y);
@@ -464,7 +527,6 @@ function draw(){
     ctx.restore();
   }
 
-  // Items
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   items.forEach(it => {
     ctx.save(); ctx.translate(it.x, it.y);
@@ -477,9 +539,8 @@ function draw(){
     ctx.restore();
   });
 
-  // Chasers
   chasers.forEach(c => {
-    if(c.role === "human") drawPerson(c.x, c.y, c.color, c.label, c.runT, false, false, false);
+    if(c.role === "human") drawRealisticHuman(c.x, c.y, c.color, c.label, c.runT, false, false, false, c.style);
     else {
       ctx.save(); ctx.translate(c.x, c.y - 30 + Math.sin(c.runT)*5);
       ctx.fillStyle = c.color;
@@ -490,9 +551,8 @@ function draw(){
     }
   });
 
-  // Player
   if(!(invuln > 0 && Math.floor(invuln*16)%2 === 0)){
-    drawPerson(player.x, player.y, "#3b82f6", "TALABA", player.runT, true, player.falling, shieldTimer > 0);
+    drawRealisticHuman(player.x, player.y, "#3b82f6", "TALABA", player.runT, true, player.falling, shieldTimer > 0, "student");
   }
 
   particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.l/.6); ctx.fillStyle = p.c; ctx.fillRect(p.x-3, p.y-3, 6, 6); });
@@ -513,9 +573,17 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 
+sndBtn.onclick = () => {
+  muted = !muted;
+  sndBtn.classList.toggle("off", muted);
+  try{ localStorage.setItem("talaba-mute", muted ? "1" : "0"); }catch(e){}
+  if(!muted) tone(620, 0.12, "sine", 0.05);
+};
+
 goBtn.onclick = () => {
   if(state === "pause"){ paused = false; state = "play"; ov.classList.add("hide"); return; }
   resetGame(); state = "play"; ov.classList.add("hide");
+  tone(440, 0.15, "triangle", 0.06, 660);
 };
 pzBtn.onclick = () => {
   if(state !== "play" && state !== "pause") return;
