@@ -699,7 +699,10 @@ function update(dt){
   chasers.forEach((c, idx) => {
     c.runT += dt * (speed / 24) * slowFactor;
     if(c.hitCd > 0) c.hitCd -= dt;
-    const targetX = Math.max(24, player.x - (c.offset + (shieldTimer > 0 ? 46 : 0)) - Math.sin(c.runT * 0.25 + idx) * 14);
+    const targetX = Math.max(
+      38,
+      player.x - (c.offset * 0.72 + (shieldTimer > 0 ? 48 : 0)) - Math.sin(c.runT * 0.35 + idx) * 18
+    );
     c.x += (targetX - c.x) * Math.min(1, dt * 5.5 * slowFactor);
     const upcomingPit = pits.find(p => p.x - c.x > 0 && p.x - c.x < 70);
     if(upcomingPit && c.y >= groundY - 1) c.vy = -560;
@@ -746,27 +749,82 @@ function getActorAnimState(isStudent, falling, grounded, isPaused){
   return "run";
 }
 
-function drawEmojiActor(role, color, anim, phase, falling){
-  const emoji = ROLE_EMOJIS[role] || "🙋🏻‍♂️";
-  const hop = anim === "run" ? -Math.abs(Math.sin(phase * 0.45)) * 10 : (anim === "jump" ? -12 : Math.sin(phase * 0.15) * 3);
-  const tilt = anim === "run" ? Math.sin(phase * 0.45) * 0.12 : (falling ? 0.55 : 0);
+function drawLimbRig(color, anim, phase, falling){
+  const isRun = anim === "run";
+  const isJump = anim === "jump";
+  const t = phase * 0.45;
+
+  const legL = isRun ? Math.sin(t) * 18 : (isJump ? -12 : 0);
+  const legR = isRun ? Math.sin(t + Math.PI) * 18 : (isJump ? 10 : 0);
+  const armL = isRun ? Math.sin(t + Math.PI) * 16 : (isJump ? -20 : Math.sin(phase * 0.15) * 4);
+  const armR = isRun ? Math.sin(t) * 16 : (isJump ? -18 : -Math.sin(phase * 0.15) * 4);
 
   ctx.save();
-  ctx.translate(0, -44 + hop);
+  ctx.lineCap = "round";
+  ctx.lineWidth = 6.5;
+
+  // Orqa qo‘l
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.beginPath();
+  ctx.moveTo(-4, -36);
+  ctx.lineTo(-14 - armL * 0.5, -18 + armL * 0.35);
+  ctx.stroke();
+
+  // Oyoqlar (chap va o‘ng)
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.beginPath();
+  ctx.moveTo(-5, -16);
+  ctx.lineTo(-5 - legL, 0);
+  ctx.moveTo(6, -16);
+  ctx.lineTo(6 - legR, 0);
+  ctx.stroke();
+
+  // Korpus / kiyim
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(-14, -44, 28, 30, 8);
+  ctx.fill();
+
+  // Old qo‘l
+  ctx.strokeStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.moveTo(6, -36);
+  ctx.lineTo(18 + armR * 0.5, -20 - armR * 0.35);
+  ctx.stroke();
+
+  if (falling) {
+    ctx.rotate(0.25);
+  }
+  ctx.restore();
+}
+
+function drawEmojiActor(role, color, anim, phase, falling){
+  const emoji = ROLE_EMOJIS[role] || "🙋🏻‍♂️";
+  const hop = anim === "run"
+    ? -Math.abs(Math.sin(phase * 0.45)) * 10
+    : (anim === "jump" ? -14 : Math.sin(phase * 0.15) * 3);
+  const tilt = anim === "run" ? 0.12 : (falling ? 0.55 : 0);
+
+  ctx.save();
+  ctx.translate(0, hop);
   ctx.rotate(tilt);
 
-  ctx.fillStyle = "rgba(15,23,42,.72)";
+  // Qo‘l va oyoqlar
+  drawLimbRig(color, anim, phase, falling);
+
+  // Bosh / emoji aylana
+  ctx.fillStyle = "rgba(15,23,42,.78)";
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(0, 0, 31, 0, Math.PI * 2);
+  ctx.arc(0, -60, 21, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = '40px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.font = '29px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(emoji, 0, 2);
+  ctx.fillText(emoji, 0, -59);
   ctx.restore();
 }
 
