@@ -118,8 +118,8 @@ canvas{width:100%;height:100%;display:block}
 .ov{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;padding:24px;text-align:center;
-  background:radial-gradient(circle at 50% 25%,rgba(30,58,110,.55),rgba(5,10,20,.9));
-  backdrop-filter:blur(12px)
+  background:radial-gradient(circle at 50% 25%,rgba(30,58,110,.32),rgba(5,10,20,.68));
+  backdrop-filter:blur(5px)
 }
 .ov.hide{display:none}
 .ov h1{
@@ -179,13 +179,13 @@ code{background:rgba(30,41,59,.92);padding:2px 6px;border-radius:6px;color:var(-
     <div class="toast" id="toast"></div>
     <section class="ov" id="ov">
       <h1 id="ovTitle">Talaba Qochishi</h1>
-      <p id="ovDesc">Personajlar: <code>🧍‍♂️🧍‍♂️🕴️🧍‍♂️🧍‍♂️🕴️</code>. Xohlasangiz yuqoridan rasm/video yuklang yoki <code>assets/actors.json</code> ishlating.</p>
+      <p id="ovDesc">Personajlar: <code>🧍‍♂️🧍‍♂️🕴️🧍‍♂️🧍‍♂️🕴️</code>. Orqa fonda o‘zi yugurib harakatlanmoqda.</p>
       <div class="card">
         <b>1-bosqich:</b> 🧍‍♂️ NB, HEMIS<br>
         <b>2-bosqich:</b> + 🕴️ Mustaqil ish<br>
         <b>3-bosqich:</b> + 🧍‍♂️<br>
         <b>4-bosqich:</b> + 🧍‍♂️ Kontrakt, Kredit<br>
-        <b>Ballar &amp; Qalqon:</b> oraliq (+5), joriy (+10), yakuniy (+20) · <b>Bakalavr/Magistr diplomi:</b> +30/+50 va <b>Qalqon</b><br>
+        <b>Ballar &amp; Qalqon:</b> oraliq (+5), joriy (+10), yakuniy (+20) · <b>Diplom:</b> +30/+50 va <b>Qalqon</b><br>
         <b>Boss:</b> Har bosqichda <b>🕴️</b> chiqadi — omon qolsangiz +35 bonus!<br>
         <b>Boshqaruv:</b> <code>Space / ↑ / W</code> yoki bosish (2x sakrash) · Pauza: <code>P</code>
       </div>
@@ -718,6 +718,23 @@ function update(dt){
   pops = pops.filter(p => { p.l -= dt; p.y -= 42 * dt; return p.l > 0; });
 }
 
+function updateAutoDemo(dt){
+  clock += dt;
+  const demoSpeed = 290;
+  dist += demoSpeed * dt;
+  player.runT += dt * (demoSpeed / 22);
+  player.x = Math.min(360, W * 0.44) + Math.sin(clock * 1.4) * 14;
+  player.y = groundY - Math.abs(Math.sin(clock * 4.2)) * 18;
+  player.grounded = false;
+
+  chasers.forEach((c, idx) => {
+    c.runT += dt * (demoSpeed / 22);
+    const targetX = Math.max(42, player.x - (c.offset * 0.72) - Math.sin(clock * 2 + idx) * 16);
+    c.x += (targetX - c.x) * Math.min(1, dt * 6);
+    c.y = groundY - Math.abs(Math.sin(clock * 4.2 + idx * 0.6)) * 14;
+  });
+}
+
 function drawKeyedMedia(media, x, y, w, h){
   const el = media.el;
   if(!chromaEnabled){
@@ -744,7 +761,7 @@ function drawKeyedMedia(media, x, y, w, h){
 }
 
 function getActorAnimState(isStudent, falling, grounded, isPaused){
-  if(falling || (isStudent && !grounded)) return "jump";
+  if(falling || (isStudent && !grounded && state === "play")) return "jump";
   if(isPaused) return "idle";
   return "run";
 }
@@ -752,14 +769,14 @@ function getActorAnimState(isStudent, falling, grounded, isPaused){
 function drawHumanLimbs(color, anim, phase, falling){
   const isRun = anim === "run";
   const isJump = anim === "jump";
-  const t = phase * 0.48;
+  const t = phase * 0.56;
 
-  const swingA = isRun ? Math.sin(t) * 0.9 : (isJump ? -0.95 : Math.sin(phase * 0.14) * 0.1);
-  const swingB = isRun ? Math.sin(t + Math.PI) * 0.9 : (isJump ? 0.75 : -Math.sin(phase * 0.14) * 0.1);
-  const kneeA  = isRun ? Math.max(0.1, -Math.cos(t) * 1.15) : (isJump ? 1.1 : 0.12);
-  const kneeB  = isRun ? Math.max(0.1, -Math.cos(t + Math.PI) * 1.15) : (isJump ? 0.85 : 0.12);
-  const elbowA = isRun ? -0.85 - Math.max(0, Math.cos(t + Math.PI)) * 0.55 : (isJump ? -0.65 : -0.2);
-  const elbowB = isRun ? -0.85 - Math.max(0, Math.cos(t)) * 0.55 : (isJump ? -0.55 : -0.2);
+  const swingA = isRun ? Math.sin(t) * 1.05 : (isJump ? -0.95 : Math.sin(phase * 0.14) * 0.1);
+  const swingB = isRun ? Math.sin(t + Math.PI) * 1.05 : (isJump ? 0.75 : -Math.sin(phase * 0.14) * 0.1);
+  const kneeA  = isRun ? Math.max(0.12, -Math.cos(t) * 1.25) : (isJump ? 1.1 : 0.12);
+  const kneeB  = isRun ? Math.max(0.12, -Math.cos(t + Math.PI) * 1.25) : (isJump ? 0.85 : 0.12);
+  const elbowA = isRun ? -0.9 - Math.max(0, Math.cos(t + Math.PI)) * 0.6 : (isJump ? -0.65 : -0.2);
+  const elbowB = isRun ? -0.9 - Math.max(0, Math.cos(t)) * 0.6 : (isJump ? -0.55 : -0.2);
 
   function limbSegment(x, y, angle, bend, len1, len2, alpha){
     ctx.save();
@@ -770,7 +787,7 @@ function drawHumanLimbs(color, anim, phase, falling){
     ctx.lineJoin = "round";
 
     ctx.strokeStyle = color;
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 7.5;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, len1);
@@ -779,7 +796,7 @@ function drawHumanLimbs(color, anim, phase, falling){
     ctx.translate(0, len1);
     ctx.rotate(bend);
     ctx.strokeStyle = "#f8fafc";
-    ctx.lineWidth = 5.5;
+    ctx.lineWidth = 6.5;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, len2);
@@ -787,16 +804,16 @@ function drawHumanLimbs(color, anim, phase, falling){
     ctx.restore();
   }
 
-  limbSegment(-5, -38, swingB, elbowB, 14, 13, 0.72);
-  limbSegment(-4, -18, swingA, kneeA, 15, 14, 0.72);
+  limbSegment(-6, -42, swingB, elbowB, 16, 15, 0.75);
+  limbSegment(-5, -20, swingA, kneeA, 17, 16, 0.75);
 
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.roundRect(-12, -46, 24, 30, 10);
+  ctx.roundRect(-14, -52, 28, 34, 11);
   ctx.fill();
 
-  limbSegment(4, -18, swingB, kneeB, 15, 14, 1);
-  limbSegment(5, -38, swingA, elbowA, 14, 13, 1);
+  limbSegment(5, -20, swingB, kneeB, 17, 16, 1);
+  limbSegment(6, -42, swingA, elbowA, 16, 15, 1);
 
   if(falling){
     ctx.rotate(0.18);
@@ -807,16 +824,16 @@ function drawEmojiHeadActor(role, color, anim, phase, falling, label, isBadge){
   const emoji = isBadge
     ? (role === "dekan" || role === "boss" ? "🕴️" : "🧍‍♂️")
     : (ROLE_EMOJIS[role] || "🧍‍♂️");
-  const t = phase * 0.48;
+  const t = phase * 0.56;
   const hop = anim === "run"
-    ? -Math.abs(Math.sin(t)) * 10
-    : (anim === "jump" ? -14 : Math.sin(phase * 0.14) * 2.5);
-  const bodyTilt = anim === "run" ? 0.14 : (falling ? 0.5 : 0);
+    ? -Math.abs(Math.sin(t)) * 13
+    : (anim === "jump" ? -16 : Math.sin(phase * 0.14) * 2.5);
+  const bodyTilt = anim === "run" ? 0.18 : (falling ? 0.5 : 0);
 
   const headYaw = anim === "run"
-    ? Math.sin(t * 0.5) * 0.24
+    ? Math.sin(t * 0.55) * 0.28
     : (anim === "jump" ? -0.18 : Math.sin(phase * 0.12) * 0.12);
-  const headPitch = anim === "jump" ? -5 : (falling ? 6 : Math.cos(t * 2) * 2.2);
+  const headPitch = anim === "jump" ? -6 : (falling ? 6 : Math.cos(t * 2) * 2.5);
 
   ctx.save();
   ctx.translate(0, hop);
@@ -825,28 +842,28 @@ function drawEmojiHeadActor(role, color, anim, phase, falling, label, isBadge){
   drawHumanLimbs(color, anim, phase, falling);
 
   ctx.strokeStyle = "#e2e8f0";
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6;
   ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(0, -45);
-  ctx.lineTo(0, -53);
+  ctx.moveTo(0, -50);
+  ctx.lineTo(0, -60);
   ctx.stroke();
 
   ctx.save();
-  ctx.translate(0, -68 + headPitch);
+  ctx.translate(0, -84 + headPitch);
   ctx.rotate(headYaw);
-  ctx.fillStyle = "rgba(15,23,42,.82)";
+  ctx.fillStyle = "rgba(15,23,42,.88)";
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(0, 0, 21, 0, Math.PI * 2);
+  ctx.arc(0, 0, 31, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = '30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.font = '46px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(emoji, Math.sin(headYaw) * 4, 1);
+  ctx.fillText(emoji, Math.sin(headYaw) * 5, 2);
   ctx.restore();
 
   ctx.restore();
@@ -861,19 +878,19 @@ function drawAnimatedActor(role, x, y, color, label, runT, opts = {}){
   ctx.save();
   ctx.translate(x, y);
 
-  const shadow = ctx.createRadialGradient(0, 2, 2, 0, 2, 34);
-  shadow.addColorStop(0, "rgba(2,6,23,.82)");
+  const shadow = ctx.createRadialGradient(0, 2, 2, 0, 2, 42);
+  shadow.addColorStop(0, "rgba(2,6,23,.85)");
   shadow.addColorStop(1, "rgba(2,6,23,0)");
   ctx.fillStyle = shadow;
-  ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 2, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
 
   if(shielded){
-    const pulse = 54 + Math.sin(runT * 0.4) * 3;
+    const pulse = 64 + Math.sin(runT * 0.4) * 3;
     ctx.strokeStyle = "rgba(251,191,36,.95)";
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, -44, pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -54, pulse, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "rgba(251,191,36,.08)";
-    ctx.beginPath(); ctx.arc(0, -44, pulse, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -54, pulse, 0, Math.PI * 2); ctx.fill();
   }
   if(falling){ ctx.rotate(0.95); ctx.translate(0, 14); }
 
@@ -884,10 +901,10 @@ function drawAnimatedActor(role, x, y, color, label, runT, opts = {}){
       const idx = Math.floor(runT * 0.35) % list.length;
       const item = list[idx];
       if(item instanceof HTMLImageElement && item.complete && item.naturalWidth){
-        drawKeyedMedia({ type: "image", el: item }, -44, -88, 88, 88);
+        drawKeyedMedia({ type: "image", el: item }, -54, -108, 108, 108);
         drewCustom = true;
       } else if(pack.sheet && item && typeof item.x === "number"){
-        ctx.drawImage(pack.sheet, item.x, item.y, item.w, item.h, -44, -88, 88, 88);
+        ctx.drawImage(pack.sheet, item.x, item.y, item.w, item.h, -54, -108, 108, 108);
         drewCustom = true;
       }
     }
@@ -898,7 +915,7 @@ function drawAnimatedActor(role, x, y, color, label, runT, opts = {}){
       ? media.el.readyState >= 2
       : (media.el.complete && media.el.naturalWidth > 0);
     if(ready){
-      drawKeyedMedia(media, -42, -84, 84, 84);
+      drawKeyedMedia(media, -52, -104, 104, 104);
       drewCustom = true;
     }
   }
@@ -907,10 +924,10 @@ function drawAnimatedActor(role, x, y, color, label, runT, opts = {}){
     drawEmojiHeadActor(role, color, anim, runT, falling, label, isBadge);
   }
 
-  ctx.font = '700 11px "Manrope",sans-serif';
+  ctx.font = '800 13px "Manrope",sans-serif';
   ctx.textAlign = "center";
-  ctx.fillStyle = "#e2e8f0";
-  ctx.fillText(label, 0, -96);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText(label, 0, -124);
   ctx.restore();
 }
 
@@ -987,8 +1004,8 @@ function drawItems(){
 
 function drawBoss(){
   if(!boss) return;
-  drawAnimatedActor("boss", boss.x, boss.y + 80, "#fbbf24", "🕴️", clock * 18, { shielded: true });
-  const bw = 130, bh = 10, bx = boss.x - bw / 2, by = boss.y - 34;
+  drawAnimatedActor("boss", boss.x, boss.y + 80, "#fbbf24", "🕴️", clock * 22, { shielded: true });
+  const bw = 130, bh = 10, bx = boss.x - bw / 2, by = boss.y - 54;
   ctx.fillStyle = "rgba(15,23,42,.85)";
   ctx.fillRect(bx, by, bw, bh);
   ctx.fillStyle = "#fbbf24";
@@ -1041,6 +1058,7 @@ function loop(now){
   const dt = Math.min(0.05, (now - (last || now)) / 1000);
   last = now;
   if(state === "play") update(dt);
+  else if(state === "menu") updateAutoDemo(dt);
   else clock += dt;
   draw();
   requestAnimationFrame(loop);
