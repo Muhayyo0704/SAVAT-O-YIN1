@@ -162,12 +162,12 @@ code{background:rgba(30,41,59,.92);padding:2px 6px;border-radius:6px;color:var(-
 
   <section class="media-panel" id="mediaPanel" aria-label="Haqiqiy rasm va video yuklash">
     <strong>Personajlar (emoji / rasm / video):</strong>
-    <label class="up-btn" data-role="student">🙋🏻‍♂️ Talaba<input type="file" accept="image/*,video/*"></label>
-    <label class="up-btn" data-role="oqtuvchi">🙍🏻‍♂️ O‘qituvchi<input type="file" accept="image/*,video/*"></label>
-    <label class="up-btn" data-role="dekan">🙎🏻‍♂️ Dekan<input type="file" accept="image/*,video/*"></label>
-    <label class="up-btn" data-role="koord">🙋🏻‍♀️ Koordinator<input type="file" accept="image/*,video/*"></label>
-    <label class="up-btn" data-role="rektor">👨🏻‍💼 Rektor<input type="file" accept="image/*,video/*"></label>
-    <label class="up-btn" data-role="boss">🧐 Komissiya<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="student">🧍‍♂️ Talaba<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="oqtuvchi">👫 O‘qituvchi<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="dekan">🧍‍♂️ Dekan<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="koord">👫 Koordinator<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="rektor">🕴️ Rektor<input type="file" accept="image/*,video/*"></label>
+    <label class="up-btn" data-role="boss">🕴️ Komissiya<input type="file" accept="image/*,video/*"></label>
     <button class="key-toggle" id="chromaBtn" type="button" title="Fonni tozalash">Fon kesish: ON</button>
     <button class="up-clear" id="clearMediaBtn" type="button">Tozalash</button>
   </section>
@@ -179,14 +179,14 @@ code{background:rgba(30,41,59,.92);padding:2px 6px;border-radius:6px;color:var(-
     <div class="toast" id="toast"></div>
     <section class="ov" id="ov">
       <h1 id="ovTitle">Talaba Qochishi</h1>
-      <p id="ovDesc">Emoji personajlar (<code>🙋🏻‍♀️ 🙋🏻‍♂️ 🙍🏻‍♂️ 🙎🏻‍♂️ 👨🏻‍💼</code>) tayyor. Xohlasangiz yuqoridan rasm/video yuklang yoki <code>assets/actors.json</code> ishlating.</p>
+      <p id="ovDesc">Personajlar (<code>🧍‍♂️ 👫 🧍‍♂️ 🕴️</code>) tayyor. Xohlasangiz yuqoridan rasm/video yuklang yoki <code>assets/actors.json</code> ishlating.</p>
       <div class="card">
-        <b>1-bosqich:</b> 🙍🏻‍♂️ O‘qituvchi, NB, HEMIS<br>
-        <b>2-bosqich:</b> + 🙎🏻‍♂️ Dekan, Mustaqil ish<br>
-        <b>3-bosqich:</b> + 🙋🏻‍♀️ Koordinator<br>
-        <b>4-bosqich:</b> + 👨🏻‍💼 Rektor, Kontrakt, Kredit<br>
+        <b>1-bosqich:</b> 👫 O‘qituvchi, NB, HEMIS<br>
+        <b>2-bosqich:</b> + 🧍‍♂️ Dekan, Mustaqil ish<br>
+        <b>3-bosqich:</b> + 👫 Koordinator<br>
+        <b>4-bosqich:</b> + 🕴️ Rektor, Kontrakt, Kredit<br>
         <b>Ballar &amp; Qalqon:</b> oraliq (+5), joriy (+10), yakuniy (+20) · <b>Bakalavr/Magistr diplomi:</b> +30/+50 va <b>Qalqon</b><br>
-        <b>Boss:</b> Har bosqichda <b>🧐 Komissiya</b> chiqadi — omon qolsangiz +35 bonus!<br>
+        <b>Boss:</b> Har bosqichda <b>🕴️ Komissiya</b> chiqadi — omon qolsangiz +35 bonus!<br>
         <b>Boshqaruv:</b> <code>Space / ↑ / W</code> yoki bosish (2x sakrash) · Pauza: <code>P</code>
       </div>
       <button class="btn" id="goBtn">Yugurishni boshlash</button>
@@ -222,12 +222,12 @@ const clearMediaBtn = document.getElementById("clearMediaBtn");
 const ACTOR_ROLES = ["student", "oqtuvchi", "dekan", "koord", "rektor", "boss"];
 
 const ROLE_EMOJIS = {
-  student: "🙋🏻‍♂️",
-  oqtuvchi: "🙍🏻‍♂️",
-  dekan: "🙎🏻‍♂️",
-  koord: "🙋🏻‍♀️",
-  rektor: "👨🏻‍💼",
-  boss: "🧐"
+  student: "🧍‍♂️",
+  oqtuvchi: "👫",
+  dekan: "🧍‍♂️",
+  koord: "👫",
+  rektor: "🕴️",
+  boss: "🕴️"
 };
 
 const STAGE_THEMES = {
@@ -442,27 +442,27 @@ function bindMediaUploads(){
       const inp = label.querySelector("input");
       if(inp) inp.value = "";
     });
-    showToast("Yuklangan fayllar tozalandi, emoji personajlar tiklandi");
+    showToast("Yuklangan fayllar tozalandi, personajlar tiklandi");
   });
 }
 
 const STAGE_CHASERS = {
   1: [
-    {id:"oqtuvchi", label:"🙍🏻‍♂️ O‘qituvchi", color:"#f43f5e", role:"human"},
-    {id:"nb",       label:"NB",             color:"#be123c", role:"badge"},
-    {id:"hemis",    label:"HEMIS",          color:"#3b82f6", role:"badge"}
+    {id:"oqtuvchi", label:"👫 O‘qituvchi", color:"#f43f5e", role:"human"},
+    {id:"nb",       label:"NB",            color:"#be123c", role:"badge"},
+    {id:"hemis",    label:"HEMIS",         color:"#3b82f6", role:"badge"}
   ],
   2: [
-    {id:"dekan",    label:"🙎🏻‍♂️ Dekan",        color:"#fb923c", role:"human"},
-    {id:"mustaqil", label:"Mustaqil ish", color:"#eab308", role:"badge"}
+    {id:"dekan",    label:"🧍‍♂️ Dekan",       color:"#fb923c", role:"human"},
+    {id:"mustaqil", label:"Mustaqil ish",color:"#eab308", role:"badge"}
   ],
   3: [
-    {id:"koord",    label:"🙋🏻‍♀️ Koordinator",  color:"#14b8a6", role:"human"}
+    {id:"koord",    label:"👫 Koordinator", color:"#14b8a6", role:"human"}
   ],
   4: [
-    {id:"rektor",   label:"👨🏻‍💼 Rektor",       color:"#a855f7", role:"human"},
-    {id:"kontrakt", label:"Kontrakt",     color:"#ec4899", role:"badge"},
-    {id:"kredit",   label:"Kredit",       color:"#64748b", role:"badge"}
+    {id:"rektor",   label:"🕴️ Rektor",      color:"#a855f7", role:"human"},
+    {id:"kontrakt", label:"Kontrakt",    color:"#ec4899", role:"badge"},
+    {id:"kredit",   label:"Kredit",      color:"#64748b", role:"badge"}
   ]
 };
 
@@ -557,7 +557,7 @@ function spawnItem(){
 
 function spawnBoss(){
   boss = {x: W + 90, y: groundY - 125, hp: 100, timer: 8.5, pulse: 0, waveCd: 1.4};
-  popText(W * 0.5, H * 0.25, "⚠️ BOSS: 🧐 KOMISSIYA!", "#fbbf24");
+  popText(W * 0.5, H * 0.25, "⚠️ BOSS: 🕴️ KOMISSIYA!", "#fbbf24");
   showToast("Komissiya bossi yaqinlashmoqda!");
   tone(240, 0.35, "sawtooth", 0.07, 130);
 }
@@ -596,7 +596,7 @@ function checkStageUp(){
     stage = nextStage;
     addStageChasers(stage);
     if(!boss) spawnBoss();
-    const msg = stage === 4 ? "4-BOSQICH! 👨🏻‍💼 Rektor ham qo‘shildi!" : `${stage}-BOSQICH! Yangi ta’qibchilar!`;
+    const msg = stage === 4 ? "4-BOSQICH! 🕴️ Rektor ham qo‘shildi!" : `${stage}-BOSQICH! Yangi ta’qibchilar!`;
     popText(W * 0.5, H * 0.35, msg, "#10b981");
     showToast(msg);
     tone(520, 0.26, "triangle", 0.075, 880);
@@ -805,8 +805,8 @@ function drawHumanLimbs(color, anim, phase, falling){
 
 function drawEmojiHeadActor(role, color, anim, phase, falling, label, isBadge){
   const emoji = isBadge
-    ? (label.includes("NB") || label.includes("Kredit") ? "📄" : "🎓")
-    : (ROLE_EMOJIS[role] || "🙋🏻‍♂️");
+    ? (label.includes("NB") || label.includes("Kredit") ? "🧍‍♂️" : "👫")
+    : (ROLE_EMOJIS[role] || "🧍‍♂️");
   const t = phase * 0.48;
   const hop = anim === "run"
     ? -Math.abs(Math.sin(t)) * 10
@@ -987,7 +987,7 @@ function drawItems(){
 
 function drawBoss(){
   if(!boss) return;
-  drawAnimatedActor("boss", boss.x, boss.y + 80, "#fbbf24", "🧐 Komissiya", clock * 18, { shielded: true });
+  drawAnimatedActor("boss", boss.x, boss.y + 80, "#fbbf24", "🕴️ Komissiya", clock * 18, { shielded: true });
   const bw = 130, bh = 10, bx = boss.x - bw / 2, by = boss.y - 34;
   ctx.fillStyle = "rgba(15,23,42,.85)";
   ctx.fillRect(bx, by, bw, bh);
@@ -1009,7 +1009,7 @@ function draw(){
 
   const blink = invuln > 0 && Math.floor(clock * 18) % 2 === 0;
   if(!blink){
-    drawAnimatedActor("student", player.x, player.y, "#22d3ee", "🙋🏻‍♂️ Talaba", player.runT, {
+    drawAnimatedActor("student", player.x, player.y, "#22d3ee", "🧍‍♂️ Talaba", player.runT, {
       isStudent: true,
       falling: player.falling,
       grounded: player.grounded,
