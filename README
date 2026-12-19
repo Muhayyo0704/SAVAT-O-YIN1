@@ -1,0 +1,27 @@
+# Savat — so’z tutish o’yini
+
+Oddiy statik sayt: build, npm yoki backend kerak emas.
+
+## Fayllar
+- `index.html` — sahifa
+- `style.css` — dizayn (kunduzgi va tungi rejim avtomatik)
+- `game.js` — o’yin mantig’i
+
+## Ishga tushirish
+Mahalliy: `python3 -m http.server 8080` va brauzerda `http://localhost:8080`.
+
+Serverda (nginx): uchala faylni `/var/www/savat/` ga qo’ying:
+
+    server {
+      listen 80;
+      server_name sizning-domen.uz;
+      root /var/www/savat;
+      index index.html;
+    }
+
+Apache yoki istalgan hosting (Netlify, GitHub Pages, cPanel) uchun fayllarni public papkaga yuklash kifoya.
+
+## Qoidalar
+- Och ko’k 1, ko’k 2, to’q ko’k 3 ball. Seriya (5 ta ketma-ket tutish) ballni x2, x3, x4 qiladi.
+- Qizil so’zni tutsangiz o’yin tugaydi. Ko’k so’z tushib ketsa 1 jon ketadi (3 jon).
+- Boshqarish: barmoq/sichqoncha, ← →, A D. Pauza: P yoki Esc.
