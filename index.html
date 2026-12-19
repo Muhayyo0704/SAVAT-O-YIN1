@@ -1085,6 +1085,243 @@ resize(); resetGame(); renderChaserBar(); loadAssetsManifest();
 ACTOR_ROLES.forEach(role => loadActorPack(role, ACTOR_PACK_CONFIG.size));
 requestAnimationFrame(t => { last = t; loop(t); });
 })();
+
+  if(item instanceof HTMLImageElement){
+        ctx.drawImage(item, -drawW / 2, -drawH + 6, drawW, drawH);
+        drewPack = true;
+      } else if(pack.sheet && item){
+        const sx = item.x ?? item.frame?.x ?? 0;
+        const sy = item.y ?? item.frame?.y ?? 0;
+        const sw = item.w ?? item.frame?.w ?? 64;
+        const sh = item.h ?? item.frame?.h ?? 64;
+        ctx.drawImage(pack.sheet, sx, sy, sw, sh, -drawW / 2, -drawH + 6, drawW, drawH);
+        drewPack = true;
+      }
+    }
+  }
+
+  if(!drewPack){
+    const media = customMedia.get(role);
+    const ready = media && (
+      (media.type === "image" && media.el.complete && media.el.naturalWidth > 0) ||
+      (media.type === "video" && media.el.readyState >= 2)
+    );
+    if(ready){
+      const bob = Math.abs(Math.sin(runT)) * -6;
+      const tilt = Math.sin(runT) * 0.05;
+      ctx.save();
+      ctx.rotate(tilt);
+      ctx.beginPath();
+      ctx.ellipse(0, -82 + bob, 14, 17, 0, 0, Math.PI * 2);
+      ctx.moveTo(-18, -58 + bob);
+      ctx.quadraticCurveTo(0, -68 + bob, 18, -58 + bob);
+      ctx.lineTo(22, -26 + bob); ctx.lineTo(14, 0); ctx.lineTo(-14, 0); ctx.lineTo(-22, -26 + bob);
+      ctx.closePath();
+      ctx.clip();
+      drawKeyedMedia(media, -38, -106 + bob, 76, 108);
+      ctx.restore();
+    } else {
+      drawProceduralPackFrame(color, anim, runT * 0.12, falling);
+    }
+  }
+
+  ctx.font = "800 11px Manrope,sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(6,11,22,.78)";
+  const text = isStudent ? "TALABA" : label;
+  const tw = ctx.measureText(text).width + 12;
+  ctx.beginPath(); ctx.roundRect(-tw / 2, -124, tw, 18, 9); ctx.fill();
+  ctx.fillStyle = isStudent ? "#22d3ee" : color;
+  ctx.fillText(text, 0, -112);
+  ctx.restore();
+}
+
+function draw(){
+  const theme = STAGE_THEMES[stage] || STAGE_THEMES[1];
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  if(shake > 0) ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 12 * shake);
+
+  const g = ctx.createLinearGradient(0, 0, 0, groundY);
+  g.addColorStop(0, theme.skyTop);
+  g.addColorStop(0.55, theme.skyMid);
+  g.addColorStop(1, theme.skyBot);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, groundY);
+
+  STARS.forEach(s => {
+    const sx = ((s.x * W * 1.4 - dist * 0.04) % (W + 40) + (W + 40)) % (W + 40) - 20;
+    const sy = s.y * (groundY * 0.65);
+    const alpha = 0.35 + 0.5 * Math.sin(clock * 2.2 + s.tw);
+    ctx.fillStyle = `rgba(248,250,252,${alpha.toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  const bx = -(dist * 0.22) % 180;
+  for(let x = bx - 180; x < W + 180; x += 180){
+    const bh = 112 + (Math.abs(Math.round(x + dist * 0.22)) % 3) * 16;
+    ctx.fillStyle = "rgba(9,16,32,.78)";
+    ctx.fillRect(x + 16, groundY - bh, 128, bh);
+    ctx.strokeStyle = "rgba(148,163,184,.18)";
+    ctx.strokeRect(x + 16, groundY - bh, 128, bh);
+    for(let wy = groundY - bh + 14; wy < groundY - 18; wy += 24){
+      for(let wx = x + 28; wx < x + 128; wx += 26){
+        const lit = ((wx + wy) % 5) !== 0;
+        ctx.fillStyle = lit ? "rgba(251,191,36,.26)" : "rgba(15,23,42,.5)";
+        ctx.fillRect(wx, wy, 14, 12);
+      }
+    }
+  }
+
+  const roadGrad = ctx.createLinearGradient(0, groundY, 0, H);
+  roadGrad.addColorStop(0, "#1e293b");
+  roadGrad.addColorStop(1, "#0b1220");
+  ctx.fillStyle = roadGrad;
+  ctx.fillRect(0, groundY, W, H - groundY);
+
+  ctx.fillStyle = theme.neon;
+  ctx.fillRect(0, groundY, W, 3);
+
+  const dashOffset = -(dist % 72);
+  ctx.fillStyle = "rgba(226,232,240,.22)";
+  for(let rx = dashOffset; rx < W + 72; rx += 72){
+    ctx.fillRect(rx, groundY + 26, 38, 4);
+  }
+
+  pits.forEach(p => {
+    ctx.fillStyle = "#030711";
+    ctx.fillRect(p.x, groundY, p.w, H - groundY);
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillRect(p.x, groundY, 5, 18);
+    ctx.fillRect(p.x + p.w - 5, groundY, 5, 18);
+    ctx.fillStyle = "rgba(244,63,94,.22)";
+    ctx.fillRect(p.x + 5, groundY + 3, p.w - 10, 8);
+  });
+
+  if(boss){
+    ctx.save(); ctx.translate(boss.x, boss.y);
+    const bm = customMedia.get("boss");
+    const br = bm && ((bm.type === "image" && bm.el.complete && bm.el.naturalWidth > 0) || (bm.type === "video" && bm.el.readyState >= 2));
+    ctx.strokeStyle = "rgba(251,191,36,.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 56 + Math.sin(boss.pulse) * 4, 0, Math.PI * 2); ctx.stroke();
+
+    if(br){
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.clip();
+      drawKeyedMedia(bm, -50, -50, 100, 100);
+      ctx.restore();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#9f1239"; ctx.beginPath(); ctx.roundRect(-56, -26, 112, 52, 16); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(15,23,42,.85)";
+    ctx.fillRect(-46, -68, 92, 8);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(-46, -68, 92 * (boss.hp / 100), 8);
+
+    ctx.fillStyle = "#fff"; ctx.font = "800 13px Bricolage Grotesque,sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("KOMISSIYA", 0, br ? 64 : -3);
+    ctx.fillStyle = "#fde68a"; ctx.font = "700 10px Manrope,sans-serif";
+    ctx.fillText(boss.timer.toFixed(1) + "s", 0, br ? 78 : 14);
+    ctx.restore();
+  }
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  items.forEach(it => {
+    ctx.save(); ctx.translate(it.x, it.y);
+    if(it.isDiploma){
+      ctx.shadowColor = "rgba(251,191,36,.7)";
+      ctx.shadowBlur = 16;
+    }
+    ctx.fillStyle = it.color;
+    ctx.beginPath(); ctx.roundRect(-it.label.length * 4.3 - 13, -16, it.label.length * 8.6 + 26, 32, 16); ctx.fill();
+    ctx.shadowBlur = 0;
+    if(it.isDiploma){ ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = it.isDiploma ? "#0f172a" : "#fff";
+    ctx.font = "800 12px Manrope,sans-serif";
+    ctx.fillText((it.isDiploma ? "🎓 " : "") + it.label, 0, 1);
+    ctx.restore();
+  });
+
+  chasers.forEach(c => {
+    if(c.role === "human"){
+      drawAnimatedActor(c.id, c.x, c.y, c.color, c.label, c.runT, { grounded: c.y >= groundY - 1 });
+    } else {
+      ctx.save(); ctx.translate(c.x, c.y - 30 + Math.sin(c.runT) * 5);
+      ctx.fillStyle = c.color; ctx.beginPath(); ctx.roundRect(-36, -15, 72, 30, 10); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "800 11px Manrope,sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(c.label, 0, 1); ctx.restore();
+    }
+  });
+
+  if(!(invuln > 0 && Math.floor(invuln * 16) % 2 === 0)){
+    drawAnimatedActor("student", player.x, player.y, "#3b82f6", "TALABA", player.runT, {
+      isStudent: true, falling: player.falling, grounded: player.grounded, shielded: shieldTimer > 0
+    });
+  }
+
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.l / 0.6);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+  });
+  ctx.globalAlpha = 1;
+  pops.forEach(p => {
+    ctx.globalAlpha = Math.min(1, p.l);
+    ctx.fillStyle = p.c;
+    ctx.font = "800 15px Bricolage Grotesque,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(p.t, p.x, p.y);
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function loop(ts){
+  const dt = Math.min((ts - last) / 1000, 0.05); last = ts;
+  if(state === "play") update(dt);
+  else clock += dt;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+sndBtn.onclick = () => {
+  muted = !muted; sndBtn.classList.toggle("off", muted);
+  try{ localStorage.setItem("talaba-mute", muted ? "1" : "0"); }catch(e){}
+  if(!muted) tone(620, 0.12, "sine", 0.05);
+};
+goBtn.onclick = () => {
+  if(state === "pause"){ paused = false; state = "play"; ov.classList.add("hide"); return; }
+  resetGame(); state = "play"; ov.classList.add("hide");
+  tone(440, 0.15, "triangle", 0.06, 660);
+};
+pzBtn.onclick = () => {
+  if(state !== "play" && state !== "pause") return;
+  paused = !paused; state = paused ? "pause" : "play";
+  if(paused){
+    ovTitle.textContent = "Pauza";
+    ovDesc.textContent = `${stage}-kurs · ${score} ball · Jon: ${Math.round(hp)}/100`;
+    goBtn.textContent = "Davom etish"; ov.classList.remove("hide");
+  } else ov.classList.add("hide");
+};
+
+cv.addEventListener("pointerdown", jump);
+addEventListener("keydown", e => {
+  if(e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW"){ e.preventDefault(); jump(); }
+  if(e.key === "p" || e.key === "P") pzBtn.click();
+});
+addEventListener("resize", resize);
+bindMediaUploads();
+applyDefaultActorMedia();
+resize(); resetGame(); renderChaserBar(); loadAssetsManifest();
+ACTOR_ROLES.forEach(role => loadActorPack(role, ACTOR_PACK_CONFIG.size));
+requestAnimationFrame(t => { last = t; loop(t); });
+})();
+
 </script>
 </body>
 </html>
