@@ -1,8 +1,15 @@
-{
-  "student": "./assets/student.webm",
-  "oqtuvchi": "./assets/oqtuvchi.png",
-  "dekan": "./assets/dekan.png",
-  "koord": "./assets/koord.png",
-  "rektor": "./assets/rektor.png",
-  "boss": "./assets/komissiya.png"
-}
+assets/
+  actors.json
+  actors/
+    student/
+      avatar.png   (yoki .gif / .webm)
+    oqtuvchi/
+      avatar.png
+    dekan/
+      avatar.png
+    koord/
+      avatar.png
+    rektor/
+      avatar.png
+    boss/
+      avatar.png
