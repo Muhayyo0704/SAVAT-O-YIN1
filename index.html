@@ -82,11 +82,9 @@ canvas{width:100%;height:100%;display:block;}
         <div class="box"><span>Aniqlik</span><strong id="acPct">0%</strong></div>
       </div>
       <ul class="key" id="key">
-        <li><i style="background:#8fd0ff"></i>Och ko’k: 1 ball (oraliq, joriy)</li>
-        <li><i style="background:#2f6fed"></i>Ko’k: 2 ball (joriy, yakuniy)</li>
-        <li><i style="background:#15357a"></i>To’q ko’k: 3 ball (yakuniy, g’alaba)</li>
-        <li><i style="background:#f4be2a"></i>Oltin: +5 bonus (seriya 5+ da)</li>
-        <li><i style="background:#d92d3a"></i>Qizil: tutsangiz o’yin tugaydi</li>
+        <li><i style="background:#2f6fed"></i>HEMIS: ko’k so’zlar (1–3 ball)</li>
+        <li><i style="background:#f4be2a"></i>O’quvchi: oltin bonus (+5 ball)</li>
+        <li><i style="background:#d92d3a"></i>O’qituvchi: NB (tutsangiz o’yin tugaydi)</li>
       </ul>
       <button class="go" id="go">Boshlash</button>
       <small id="hint">Barmoq yoki sichqoncha bilan suring, yoki ← → / A D tugmalari. Pauza: P</small>
@@ -99,15 +97,19 @@ canvas{width:100%;height:100%;display:block;}
 var $=function(i){return document.getElementById(i)};
 var cv=$("cv"),ctx=cv.getContext("2d"),ov=$("ov");
 var TIERS=[
- {bg:"#8fd0ff",fg:"#0a2540",p:1,w:["oraliq","joriy","kredit","modul","reyting","semestr"]},
- {bg:"#2f6fed",fg:"#ffffff",p:2,w:["joriy","yakuniy","himoya","diplom","imtihon","natija"]},
- {bg:"#15357a",fg:"#ffffff",p:3,w:["yakuniy","g’alaba","grant","sertifikat","magistr","ustoz"]}
+ {bg:"#8fd0ff",fg:"#0a2540",p:1,w:["oraliq","joriy","kredit","oraliq","joriy","semestr"]},
+ {bg:"#2f6fed",fg:"#ffffff",p:2,w:["joriy","yakuniy","yakuniy","oraliq","imtihon","natija"]},
+ {bg:"#15357a",fg:"#ffffff",p:3,w:["yakuniy","yakuniy","grant","oraliq","yakuniy","sessiya"]}
 ];
-var GOLD={bg:"#f4be2a",fg:"#1d1604",p:5,w:["bonus","rekord","ustunlik"]};
-var RED={bg:"#d92d3a",fg:"#ffffff",w:["nb","qarz","kechikish","tuzoq","xato"]};
+var GOLD={bg:"#f4be2a",fg:"#1d1604",p:5,w:["diplom","magistr","ustunlik"]};
+var RED={bg:"#d92d3a",fg:"#ffffff",w:["nb","nb","kechikish","nb","nb"]};
 
 var W=0,H=0,dpr=1,C={},best=0,muted=false,ac=null,themeMode="auto";
 var words,parts,pops,basket,score,hp,streak,maxStreak,caughtBlue,missedBlue,level,spawn,state="menu",last=0,shake=0,tx=null,kl=false,kr=false,pulse=0;
+
+var teacher={x:90,dir:1,throwAnim:0};
+var hemis={x:210,dir:-1,throwAnim:0};
+var student={x:330,dir:1,throwAnim:0};
 
 try{
   best=+localStorage.getItem("savat-best")||0;
@@ -137,6 +139,9 @@ function resize(){
     basket.y=H-64;
     basket.x=clamp(basket.x);
   }
+  teacher.x=Math.min(Math.max(teacher.x,50),W-50);
+  hemis.x=Math.min(Math.max(hemis.x,50),W-50);
+  student.x=Math.min(Math.max(student.x,50),W-50);
 }
 function clamp(x){var h=(basket?basket.w:100)/2;return Math.min(Math.max(x,h+6),W-h-6)}
 
@@ -170,27 +175,39 @@ function reset(){
   score=0;hp=100;streak=0;maxStreak=0;caughtBlue=0;missedBlue=0;
   level=1;spawn=.45;shake=0;pulse=0;
   basket={x:W/2,w:Math.max(88,Math.min(126,W*.26)),y:H-64};
+  teacher={x:W*0.2,dir:1,throwAnim:0};
+  hemis={x:W*0.5,dir:-1,throwAnim:0};
+  student={x:W*0.8,dir:-1,throwAnim:0};
   tx=null;hud();
 }
 
 function spawnWord(){
-  var redChance=Math.min(.15+level*.022,.36);
-  var goldChance=(streak>=5&&Math.random()<.14)?true:false;
+  var redChance=Math.min(.16+level*.022,.36);
+  var goldChance=(streak>=3&&Math.random()<.16);
   var o;
+  ctx.font="800 17px Manrope,system-ui,sans-serif";
   if(goldChance){
     o={t:GOLD.w[Math.random()*GOLD.w.length|0],kind:"gold",bg:GOLD.bg,fg:GOLD.fg,p:GOLD.p};
+    o.w=ctx.measureText(o.t).width+30;
+    o.x=student.x;
+    o.y=56;
+    student.throwAnim=1;
   }else if(Math.random()<redChance){
     o={t:RED.w[Math.random()*RED.w.length|0],kind:"red",bg:RED.bg,fg:RED.fg,p:0};
+    o.w=ctx.measureText(o.t).width+30;
+    o.x=teacher.x;
+    o.y=56;
+    teacher.throwAnim=1;
   }else{
     var r=Math.random();
     var k=level<2?(r<.65?0:1):(r<.35?0:r<.72?1:2);
     var T=TIERS[k];
     o={t:T.w[Math.random()*T.w.length|0],kind:"blue",bg:T.bg,fg:T.fg,p:T.p};
+    o.w=ctx.measureText(o.t).width+30;
+    o.x=hemis.x;
+    o.y=56;
+    hemis.throwAnim=1;
   }
-  ctx.font="800 17px Manrope,system-ui,sans-serif";
-  o.w=ctx.measureText(o.t).width+30;
-  o.x=o.w/2+10+Math.random()*(W-o.w-20);
-  o.y=-24;
   o.baseX=o.x;
   o.drift=(level>=3?(Math.random()-.5)*Math.min(55,level*9):0);
   o.phase=Math.random()*6.28;
@@ -262,7 +279,7 @@ function over(out){
     $("acPct").textContent=acc+"%";
     show(
       "O’yin tugadi",
-      out?"Jon 0% ga tushdi.":"Qizil so’zni tutdingiz.",
+      out?"Jon 0% ga tushdi.":"O’qituvchining NB sini tutdingiz.",
       true,
       "Rekord: "+best+"  ·  Daraja: "+level,
       "Qayta o’ynash"
@@ -294,12 +311,25 @@ function pause(on){
   }
 }
 
+function moveActor(a,speed,dt){
+  var minX=50,maxX=W-50;
+  a.x+=a.dir*speed*dt;
+  if(a.x<=minX){a.x=minX;a.dir=1}
+  if(a.x>=maxX){a.x=maxX;a.dir=-1}
+  if(a.throwAnim>0)a.throwAnim=Math.max(0,a.throwAnim-dt*4);
+}
+
 function update(dt){
-  if(kl)basket.x-=920*dt;
-  if(kr)basket.x+=920*dt;
-  if(tx!=null)basket.x+=(tx-basket.x)*Math.min(1,dt*42);
+  // Savat tezligi oshirilgan
+  if(kl)basket.x-=1400*dt;
+  if(kr)basket.x+=1400*dt;
+  if(tx!=null)basket.x=tx;
   basket.x=clamp(basket.x);
   if(pulse>0)pulse=Math.max(0,pulse-dt*4);
+
+  moveActor(teacher,75+level*8,dt);
+  moveActor(hemis,105+level*10,dt);
+  moveActor(student,65+level*6,dt);
 
   spawn-=dt;
   if(spawn<=0){spawnWord();spawn=Math.max(.34,.96-level*.065)}
@@ -332,6 +362,22 @@ function rr(x,y,w,h,r){
   ctx.closePath();
 }
 
+function drawBadge(x,y,w,label,bg,fg,anim){
+  var s=1+anim*.14;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle=bg;rr(-w/2,-14,w,28,14);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=fg;ctx.fillText(label,0,1);
+  ctx.restore();
+}
+
+function drawActors(){
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 12px Manrope,system-ui,sans-serif";
+  drawBadge(teacher.x,28,88,"O’qituvchi","#d92d3a","#fff",teacher.throwAnim);
+  drawBadge(hemis.x,28,72,"HEMIS","#2f6fed","#fff",hemis.throwAnim);
+  drawBadge(student.x,28,78,"O’quvchi","#f4be2a","#1d1604",student.throwAnim);
+}
+
 function draw(){
   ctx.save();ctx.clearRect(0,0,W,H);
   if(shake>0)ctx.translate((Math.random()-.5)*16*shake,(Math.random()-.5)*16*shake);
@@ -344,6 +390,8 @@ function draw(){
 
   ctx.strokeStyle=C["--margin"];ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(34,0);ctx.lineTo(34,H);ctx.stroke();
+
+  drawActors();
 
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 17px Manrope,system-ui,sans-serif";
   (words||[]).forEach(function(o){
@@ -423,7 +471,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefer
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(applyTheme);
 
 resize();reset();
-$("d").textContent="Tushayotgan ko’k so’zlarni savatga tuting. Ko’kni o’tkazib yuborsangiz -2 ball va jon ketadi.";
+$("d").textContent="HEMIS ko’k so’zlarini tuting, O’quvchidan bonus oling, O’qituvchining NB sidan qoching!";
 requestAnimationFrame(function(t){last=t;loop(t)});
 })();
 </script>
