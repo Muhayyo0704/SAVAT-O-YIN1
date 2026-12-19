@@ -1,0 +1,1 @@
+ffmpeg -i talaba_yugurish.mp4 -vf "scale=256:-1,chromakey=0x00ff00:0.18:0.1" -c:v libvpx-vp9 -b:v 600k -an assets/student.webm
